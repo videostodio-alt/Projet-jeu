@@ -1,7 +1,9 @@
-# [Nom du jeu]
+# [Nom du jeu : pas encore défini]
 
 ## Concept
-[2-3 phrases : type de jeu, objectif, ce qui le rend fun]
+Jeu en ligne SOLO avec classement et stats partagés entre tous les joueurs (pas de multi en direct pour l'instant).
+Projet fait à deux (Zelda et Mario), avec Claude.
+[Type de jeu, objectif et boucle de gameplay : à définir]
 
 ## Stack
 - Front : HTML / CSS / JavaScript vanilla (pas de framework sauf si on le décide)
@@ -33,5 +35,5 @@
 - [ ] Étape 2 : connexion Firebase
 - [ ] Étape 3 : classement / stats partagées
 - [ ] Étape 4 : pseudos / identification des joueurs
-- [ ] Étape 5 : [multi en direct ?]
+- [ ] Étape 5 : (optionnel plus tard) multi en direct
 - [ ] Étape 6 : sécurité, polish, déploiement Netlify
