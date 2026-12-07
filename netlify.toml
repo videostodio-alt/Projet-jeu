@@ -1,0 +1,13 @@
+[build]
+  publish = "."
+
+# Les outils et la maquette ne font pas partie du jeu publié
+[[redirects]]
+  from = "/outils/*"
+  to = "/404"
+  status = 404
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

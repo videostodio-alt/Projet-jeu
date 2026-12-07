@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="theme-color" content="#14100c">
+<title>L'épopée de Pablo · maquette mobile</title>
+<meta name="claude:search" content="Maquette statique d'interface mobile pour un jeu de gestion idle en pixel art. Une scène de village au crépuscule avec des panneaux de lieux cliquables, un HUD d'argent et de revenu, et des onglets Carte, Achats, Équipe, Classement et Journal. Style rétro pixel, tons chauds, rappelle les jeux tycoon et idle sur téléphone.">
+<!-- MAQUETTE STATIQUE, MOBILE D'ABORD, sans JS.
+     Scènes fixes vues de face ; on touche un panneau pour y aller, ou on passe par la Carte. -->
+<style>
+  :root {
+    --bg: #14100c; --panel: #2a2018; --panel-2: #3a2c20; --line: #0c0906; --light: #5c4630;
+    --text: #f0e6d0; --muted: #b8a888; --gold: #e8c050; --green: #8ad850; --blue: #6fb0d0;
+    --px: "Pixelify Sans", "Courier New", monospace; --body: "VT323", "Courier New", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--text); font: 19px/1.15 var(--body); }
+  img { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+
+  .phone { height: 100dvh; display: grid; overflow: hidden; grid-template-rows: auto auto 1fr auto; background: var(--panel); }
+  @media (min-width: 700px) {
+    body { display: grid; place-items: center; padding: 20px; background: repeating-linear-gradient(45deg, #1a140f 0 12px, #16110c 12px 24px); }
+    .phone { width: 390px; height: 844px; border: 10px solid #000; box-shadow: 0 0 0 4px #3a2c20, 12px 12px 0 #000; }
+    .caption { display: block !important; }
+  }
+  .caption { display: none; position: fixed; left: 20px; top: 20px; max-width: 320px; font-size: 19px; color: var(--muted); }
+  .caption b { font: 700 16px var(--px); color: var(--gold); display: block; margin-bottom: 6px; }
+
+  /* ---- HUD ---- */
+  .hud { padding: 7px 10px 6px; border-bottom: 4px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; align-items: center; }
+  .money { display: flex; align-items: center; gap: 8px; font: 700 24px var(--px); color: var(--gold); text-shadow: 2px 2px 0 var(--line); }
+  .coin { width: 16px; height: 16px; background: var(--gold); border: 3px solid #8a6a10; box-shadow: inset -3px -3px 0 #c89a20; }
+  .rate { font: 700 17px var(--px); color: var(--green); text-align: right; }
+  .tier { display: flex; align-items: center; gap: 6px; font-size: 17px; color: var(--muted); }
+  .tier img { width: 22px; }
+  .bar { width: 80px; height: 8px; background: var(--line); } .bar i { display: block; height: 100%; width: 62%; background: var(--green); }
+  .fam { font: 700 14px var(--px); color: var(--blue); text-align: right; }
+
+  /* ---- Scène fixe ---- */
+  .scene { position: relative; aspect-ratio: 192 / 200; overflow: hidden; border-bottom: 4px solid var(--line); background: #000; }
+  .scene > img.bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sprite { position: absolute; }
+  /* positions en % de la scène 192×200 px natifs */
+  .pablo { left: calc(92/192*100%); top: calc(164/200*100%); width: calc(12/192*100%); filter: drop-shadow(0 2px 0 rgba(0,0,0,.4)); }
+  /* panneaux façon "enseigne" : cadre doré, icône + texte, cliquables */
+  .sign { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 5px; white-space: nowrap;
+          font: 700 11px var(--px); color: #f6e7c4; background: #3a2416; padding: 2px 5px;
+          border: 2px solid #c89a3a; box-shadow: 0 0 0 2px var(--line), 2px 3px 0 2px rgba(0,0,0,.5); }
+  .sign i { font-style: normal; font-size: 11px; color: var(--gold); }
+  .sign.lock { color: #9a8a74; border-color: #6a5a44; }
+  .sign.edge { font-size: 13px; padding: 5px 8px; }
+  .bubble { position: absolute; transform: translateX(-50%); font: 700 11px var(--px); color: var(--line); background: #f6ecd6;
+            padding: 3px 6px; border: 2px solid var(--line); white-space: nowrap; }
+  .bubble::after { content: ""; position: absolute; left: 50%; bottom: -7px; margin-left: -5px; border: 5px solid transparent; border-top-color: var(--line); border-bottom: 0; }
+  .scene-title { position: absolute; left: 8px; top: 8px; font: 700 15px var(--px); color: #fff; text-shadow: 2px 2px 0 var(--line); }
+  .scene-title small { display: block; font: 15px var(--body); color: #e8d8c0; }
+  .mapbtn { position: absolute; right: 8px; top: 8px; width: 40px; height: 40px; display: grid; place-items: center; font-size: 22px;
+            background: #3a2416; border: 2px solid #c89a3a; box-shadow: 0 0 0 2px var(--line); }
+
+  /* ---- Contenu ---- */
+  .content { overflow-y: auto; padding: 8px; background: #20180f; }
+  .phone > input { display: none; }
+  .pane { display: none; }
+  #t-m:checked ~ .content .p-m, #t-a:checked ~ .content .p-a, #t-e:checked ~ .content .p-e,
+  #t-c:checked ~ .content .p-c, #t-j:checked ~ .content .p-j { display: block; }
+  h3 { font: 700 14px var(--px); color: var(--gold); margin: 4px 2px 8px; }
+  .card + h3 { margin-top: 14px; }
+  .card { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; background: var(--panel-2);
+          border: 3px solid var(--line); padding: 6px; margin-bottom: 6px; box-shadow: inset 3px 3px 0 #4c3a28; }
+  .card > img { width: 44px; height: 44px; background: #1c150f; padding: 4px; }
+  .name { font: 700 15px var(--px); } .desc { font-size: 17px; color: var(--muted); } .desc em { color: var(--green); font-style: normal; }
+  .count { font: 700 14px var(--px); text-align: right; }
+  .btn { min-width: 72px; min-height: 40px; display: grid; place-items: center; font: 700 14px var(--px); margin-top: 4px;
+         color: var(--line); background: var(--gold); border: 3px solid var(--line); box-shadow: inset -3px -3px 0 #b08a20, inset 3px 3px 0 #fff0a0; }
+  .btn.off { background: #5a4a3a; color: #2a2018; box-shadow: none; }
+  .locked-card { opacity: .5; } .locked-card > img { filter: brightness(0) invert(.25); }
+  .chain { display: flex; align-items: center; justify-content: space-between; padding: 6px; background: var(--panel-2); border: 3px solid var(--line); margin-bottom: 12px; }
+  .chain img { width: 30px; } .chain .q { width: 30px; height: 30px; display: grid; place-items: center; background: #1c150f; font: 700 14px var(--px); color: var(--muted); }
+  .chain .ar { color: var(--muted); font: 700 14px var(--px); }
+
+  /* Carte : lieux avec vignette */
+  .places { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .place { border: 3px solid var(--line); background: var(--panel-2); }
+  .place .thumb { height: 74px; background-size: cover; image-rendering: pixelated; border-bottom: 3px solid var(--line); }
+  .place p { padding: 5px 6px; font: 700 13px var(--px); display: flex; justify-content: space-between; }
+  .place p span { color: var(--muted); font: 15px var(--body); }
+  .place.here { outline: 3px solid var(--gold); outline-offset: -3px; }
+  .place.lock .thumb { filter: grayscale(1) brightness(.35); }
+
+  .seg { display: flex; gap: 4px; margin-bottom: 8px; }
+  .seg span { flex: 1; text-align: center; font: 700 12px var(--px); padding: 8px 2px; border: 3px solid var(--line); background: var(--panel-2); color: var(--muted); }
+  .seg span.on { background: var(--light); color: var(--text); }
+  .lb { width: 100%; border-collapse: collapse; }
+  .lb td { padding: 7px 5px; border-bottom: 2px solid #2e241a; }
+  .lb td:first-child { font: 700 13px var(--px); color: var(--muted); width: 46px; }
+  .lb td:nth-child(2) { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lb td:last-child { text-align: right; white-space: nowrap; font: 700 13px var(--px); color: var(--gold); }
+  .lb img { width: 18px; display: inline-block; vertical-align: middle; margin-right: 5px; }
+  .lb tr.me td { background: #3c3a1a; color: #fff; } .lb .sep td { text-align: center; color: var(--muted); border: 0; }
+  .ws { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .ws div { background: var(--panel-2); border: 3px solid var(--line); padding: 7px; }
+  .ws b { display: block; font: 700 16px var(--px); color: var(--green); } .ws span { font-size: 16px; color: var(--muted); }
+  .log p { padding: 7px 4px; border-bottom: 2px solid #2e241a; color: var(--muted); }
+  .log p:first-child { color: var(--text); } .log time { color: var(--gold); margin-right: 6px; }
+
+  /* ---- Onglets en bas ---- */
+  .nav { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 4px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  .nav label { min-height: 56px; display: grid; place-items: center; align-content: center; gap: 2px; cursor: pointer;
+               font: 700 10px var(--px); color: var(--muted); border-right: 3px solid var(--line); }
+  .nav label:last-child { border-right: 0; }
+  .nav label i { font-style: normal; font-size: 19px; }
+  #t-m:checked ~ .nav [for=t-m], #t-a:checked ~ .nav [for=t-a], #t-e:checked ~ .nav [for=t-e],
+  #t-c:checked ~ .nav [for=t-c], #t-j:checked ~ .nav [for=t-j] { background: var(--light); color: var(--text); }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+</head>
+<body>
+<p class="caption"><b>MAQUETTE MOBILE · v3</b>Scènes fixes vues de face, dans l'esprit de vos exemples. On touche un panneau pour y aller (Pablo marche jusque-là), ou on passe par l'onglet Carte. Statique, sans JS, chiffres factices. Les onglets du bas sont cliquables.</p>
+
+<div class="phone">
+  <input type="radio" name="tab" id="t-m"><input type="radio" name="tab" id="t-a" checked>
+  <input type="radio" name="tab" id="t-e"><input type="radio" name="tab" id="t-c"><input type="radio" name="tab" id="t-j">
+
+  <header class="hud">
+    <div class="money"><span class="coin"></span>1 240 $</div>
+    <div class="rate">+12,5 $/s</div>
+    <div class="tier"><img src="{{t2}}" alt="">Palier 2<span class="bar"><i></i></span></div>
+    <div class="fam">7/23 familles</div>
+  </header>
+
+  <!-- SCÈNE : LE VILLAGE (hub) -->
+  <section class="scene">
+    <img class="bg" src="{{village}}" alt="Le village de San Arcángel au crépuscule, après l'incendie">
+    <div class="scene-title">San Arcángel<small>Jour 12 · crépuscule</small></div>
+    <span class="mapbtn" title="Carte">🗺</span>
+
+    <span class="sign" style="left:calc(81/192*100%);top:calc(68/200*100%)"><i>⌂</i>Maison</span>
+    <span class="sign lock" style="left:calc(117/192*100%);top:calc(36/200*100%)"><i>🔒</i>Chapelle</span>
+    <span class="sign" style="left:calc(173/192*100%);top:calc(77/200*100%)"><i>$</i>Don Julio</span>
+    <span class="sign" style="left:calc(123/192*100%);top:calc(108/200*100%)"><i>≈</i>Puits</span>
+    <span class="sign" style="left:calc(29/192*100%);top:calc(126/200*100%)"><i>▤</i>Charrette</span>
+    <span class="sign edge" style="left:calc(24/192*100%);top:calc(193/200*100%)">← Forêt</span>
+    <span class="sign edge" style="left:calc(166/192*100%);top:calc(193/200*100%)">Marché →</span>
+
+    <span class="bubble" style="left:calc(142/192*100%);top:calc(138/200*100%)">« Tout a brûlé, petit… »</span>
+    <img class="sprite pablo" src="{{pablo_hd}}" alt="Pablo">
+  </section>
+
+  <main class="content">
+    <section class="pane p-m">
+      <h3>CARTE · TOUCHE UN LIEU POUR Y ALLER</h3>
+      <div class="places">
+        <div class="place"><div class="thumb" style="background-image:url({{scene}});background-position:0% 70%;background-size:auto 160%"></div><p>Forêt<span>récolte</span></p></div>
+        <div class="place here"><div class="thumb" style="background-image:url({{village}});background-position:50% 55%"></div><p>Village<span>ici</span></p></div>
+        <div class="place"><div class="thumb" style="background-image:url({{scene}});background-position:100% 70%;background-size:auto 160%"></div><p>Marché<span>vente</span></p></div>
+        <div class="place lock"><div class="thumb" style="background-image:url({{village}});background-position:100% 30%"></div><p>???<span>5 000 $</span></p></div>
+      </div>
+    </section>
+
+    <section class="pane p-a">
+      <h3>CHAÎNE DE PRODUCTION</h3>
+      <div class="chain"><img src="{{t1}}" alt=""><span class="ar">›</span><img src="{{t2}}" alt=""><span class="ar">›</span>
+        <img src="{{t3}}" alt="" style="opacity:.35"><span class="ar">›</span><span class="q">?</span><span class="ar">›</span><span class="q">?</span></div>
+      <h3>MACHINES</h3>
+      <div class="card"><img src="{{t2}}" alt=""><div><div class="name">Table de tri</div><div class="desc">Plante › Feuilles <em>×2,4</em></div></div><div class="count">×2<span class="btn">180 $</span></div></div>
+      <div class="card"><img src="{{t3}}" alt=""><div><div class="name">Atelier Mk I</div><div class="desc">Feuilles › Extrait I <em>×3</em></div></div><div class="count">×0<span class="btn">950 $</span></div></div>
+      <div class="card locked-card"><img src="{{t4}}" alt=""><div><div class="name">???</div><div class="desc">Palier 4</div></div><div class="count"><span class="btn off">🔒</span></div></div>
+    </section>
+
+    <section class="pane p-e">
+      <h3>EMPLOYÉS</h3>
+      <div class="card"><img src="{{cueilleur}}" alt=""><div><div class="name">Cueilleur</div><div class="desc">+0,8 plante/s · <em>nourrit 1 famille</em></div></div><div class="count">×5<span class="btn">120 $</span></div></div>
+      <div class="card"><img src="{{transfo}}" alt=""><div><div class="name">Trieur</div><div class="desc">Fait tourner le tri</div></div><div class="count">×2<span class="btn">300 $</span></div></div>
+      <div class="card"><img src="{{vendeur}}" alt=""><div><div class="name">Vendeur</div><div class="desc">Vend sans toi</div></div><div class="count">×0<span class="btn off">2 000 $</span></div></div>
+      <h3>VILLAGEOIS</h3>
+      <div class="card"><img src="{{mere}}" alt=""><div><div class="name">Maman</div><div class="desc">Tient la maison <em>+5 % moral</em></div></div><div class="count">✔</div></div>
+      <div class="card"><img src="{{vieux}}" alt=""><div><div class="name">Don Ernesto</div><div class="desc">Connaît la forêt · à recruter</div></div><div class="count"><span class="btn">PARLER</span></div></div>
+    </section>
+
+    <section class="pane p-c">
+      <div class="seg"><span class="on">FORTUNE</span><span>SEMAINE</span><span>PALIER</span></div>
+      <table class="lb">
+        <tr><td style="color:var(--gold)">#1</td><td><img src="{{t5}}" alt="">LaFlaca_77</td><td>8,4 Md$</td></tr>
+        <tr><td>#2</td><td><img src="{{t5}}" alt="">mario_bros_pas_lui</td><td>2,1 Md$</td></tr>
+        <tr><td>#3</td><td><img src="{{t4}}" alt="">cafetero</td><td>940 M$</td></tr>
+        <tr><td>#4</td><td><img src="{{t4}}" alt="">Zel</td><td>312 M$</td></tr>
+        <tr class="sep"><td colspan="3">· · ·</td></tr>
+        <tr class="me"><td>#128</td><td><img src="{{t2}}" alt="">Toi (pablito)</td><td>1 240 $</td></tr>
+      </table>
+      <h3 style="margin-top:12px">LE MONDE ENTIER</h3>
+      <div class="ws"><div><b>4,8 M</b><span>plantes récoltées</span></div><div><b>31 207</b><span>familles nourries</span></div>
+        <div><b>2 914</b><span>joueurs</span></div><div><b>3 %</b><span>au palier 5</span></div></div>
+    </section>
+
+    <section class="pane p-j log">
+      <p><time>J12</time>Doña Rosa rejoint l'équipe. Sa famille mangera à sa faim ce soir.</p>
+      <p><time>J11</time>Les clients du marché reviennent « avec le sourire ».</p>
+      <p><time>J9</time>Tu embauches ton premier cueilleur, Julián.</p>
+      <p><time>J1</time>Personne ne sait qui a allumé l'incendie…</p>
+    </section>
+  </main>
+
+  <nav class="nav">
+    <label for="t-m"><i>🗺</i>CARTE</label>
+    <label for="t-a"><i>⚒</i>ACHATS</label>
+    <label for="t-e"><i>☺</i>ÉQUIPE</label>
+    <label for="t-c"><i>♛</i>CLASSEMENT</label>
+    <label for="t-j"><i>✎</i>JOURNAL</label>
+  </nav>
+</div>
+</body>
+</html>

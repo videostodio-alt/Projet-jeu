@@ -1,0 +1,9 @@
+# Python
+__pycache__/
+*.pyc
+# fichiers intermédiaires des générateurs
+outils/maquette/sprites.json
+# archives et système
+*.zip
+.DS_Store
+node_modules/

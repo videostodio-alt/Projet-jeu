@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14100c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>L'épopée de Pablo</title>
+<meta name="claude:search" content="Jeu clicker et idle en pixel art pour téléphone. On touche une plante pour gagner de l'argent, on embauche des employés qui produisent tout seuls et on achète des améliorations et des paliers. Interface verticale aux tons chauds, façon jeu de gestion incrémental.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/ui.css">
+</head>
+<body>
+<div class="app">
+  <header class="hud">
+    <div class="argent"><span class="piece" aria-hidden="true"></span><span id="argent">0 $</span></div>
+    <div class="revenu" id="revenu">0 $/s</div>
+  </header>
+
+  <section class="zone" id="zone">
+    <img class="decor" src="assets/scenes/clairiere.png" alt="">
+    <button class="produit" id="produit" aria-label="Récolter"><img src="assets/sprites/produit_1.png" alt=""></button>
+    <div class="nom-palier" id="nom-palier"></div>
+    <div class="fx" id="fx" aria-hidden="true"></div>
+  </section>
+
+  <main class="contenu">
+    <section class="panneau" id="p-equipe"><h2>Équipe</h2><div id="liste-equipe"></div></section>
+    <section class="panneau" id="p-amelio" hidden><h2>Améliorations</h2><div id="liste-amelio"></div></section>
+    <section class="panneau" id="p-stats" hidden><h2>Statistiques</h2><div class="stats" id="stats"></div>
+      <button class="reset" id="reset">Recommencer une partie</button></section>
+  </main>
+
+  <nav class="nav" role="tablist">
+    <button data-onglet="equipe" role="tab"><i aria-hidden="true">☺</i>Équipe</button>
+    <button data-onglet="amelio" role="tab"><i aria-hidden="true">⚒</i>Améliorations<span class="pastille" id="pastille-amelio" hidden></span></button>
+    <button data-onglet="stats" role="tab"><i aria-hidden="true">≡</i>Stats</button>
+  </nav>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

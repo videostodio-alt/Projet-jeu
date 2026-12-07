@@ -1,0 +1,13 @@
+/* Variables, polices pixel, règles de base. Mobile d'abord : tout est pensé pour 360–430 px de large. */
+:root {
+  --bg: #14100c; --panel: #2a2018; --panel-2: #3a2c20; --line: #0c0906; --light: #5c4630; --deep: #20180f;
+  --text: #f0e6d0; --muted: #b8a888; --gold: #e8c050; --green: #8ad850; --red: #e05a3a;
+  --px: "Pixelify Sans", "Courier New", monospace; --body: "VT323", "Courier New", monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overscroll-behavior: none; }
+body { background: var(--bg); color: var(--text); font: 19px/1.15 var(--body); -webkit-user-select: none; user-select: none; }
+img { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+[hidden] { display: none !important; }
