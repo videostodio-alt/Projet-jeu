@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr" data-style="pixel">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Pablo · maquette pixel art</title>
+<meta name="claude:search" content="Maquette animée d'un jeu de gestion idle pour téléphone, en style illustré en pixel art aux couleurs chaudes. Une entreprise en coupe verticale sur plusieurs étages où des ouvriers cueillent, trient, sèchent et chargent pendant que des porteurs descendent les sacs. On peut embaucher, ouvrir des étages et comparer trois moments de croissance, façon jeu tycoon mobile.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+  /* MAQUETTE v4 · style PIXEL ART : scène en 240×600 agrandie sans lissage, interface à cadres pixel. */
+  :root { --line: #24160e; --panel: #3a2416; --cream: #e8d4a8; --gold: #f2c84b; --green: #5aa040; --blue: #3f7fc2; --px: "Pixelify Sans", monospace; --body: "VT323", monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body { font: 19px/1.1 var(--body); color: var(--cream); background: #14100c; overflow: hidden; }
+  .app { position: relative; height: 100dvh; max-width: 430px; margin: 0 auto; display: grid; grid-template-rows: 1fr auto; background: #5aa8e0; overflow: hidden; }
+  @media (min-width: 700px) {
+    body { display: grid; place-items: center; background: repeating-linear-gradient(45deg, #1a140f 0 12px, #16110c 12px 24px); }
+    .app { width: 390px; height: 844px; border: 10px solid #000; box-shadow: 0 0 0 4px var(--panel), 12px 12px 0 #000; }
+    .legende { display: block !important; }
+  }
+  .legende { display: none; position: fixed; left: 24px; top: 24px; max-width: 300px; color: #c8b898; font-size: 19px; }
+  .legende b { display: block; font: 700 16px var(--px); color: var(--gold); margin-bottom: 6px; }
+  .defile { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .defile::-webkit-scrollbar { display: none; }
+  canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: pan-y; }
+  .cadre { background: var(--panel); border: 3px solid var(--line); box-shadow: inset 3px 3px 0 #5c3c24, inset -3px -3px 0 #24160e; }
+  .hud { position: absolute; left: 8px; right: 8px; top: 8px; z-index: 2; display: grid; gap: 6px; pointer-events: none; }
+  .ligne { display: flex; }
+  .argent { flex: 1; display: flex; align-items: center; gap: 8px; padding: 6px 10px; font: 700 24px var(--px); color: var(--gold); text-shadow: 2px 2px 0 var(--line); }
+  .piece { width: 18px; height: 18px; background: var(--gold); border: 3px solid #8a6a10; box-shadow: inset -3px -3px 0 #c89a20; font-size: 0; }
+  .revenu { margin-left: auto; font: 700 15px var(--px); color: #8ad850; }
+  .etapes { display: flex; gap: 4px; pointer-events: auto; }
+  .etapes button { flex: 1; font: 700 13px var(--px); padding: 7px 2px; color: var(--cream); background: var(--panel); border: 3px solid var(--line); box-shadow: inset 2px 2px 0 #5c3c24; }
+  .etapes button[aria-pressed="true"] { background: var(--gold); color: var(--line); box-shadow: inset -2px -2px 0 #b08a20, inset 2px 2px 0 #fff0a0; }
+  .carte { z-index: 2; padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 4px solid var(--line); box-shadow: inset 0 3px 0 #5c3c24; }
+  .carte header { display: flex; align-items: baseline; gap: 8px; }
+  .carte h2 { font: 700 18px var(--px); color: var(--gold); text-shadow: 2px 2px 0 var(--line); }
+  .niv { font: 700 12px var(--px); color: var(--line); background: var(--cream); padding: 2px 6px; border: 2px solid var(--line); }
+  .astuce { margin-left: auto; font-size: 16px; color: #a8987e; }
+  .stats { font-size: 18px; color: #d8c8a8; margin: 4px 0 8px; } .stats b { color: #8ad850; }
+  .actions { display: flex; gap: 6px; }
+  .actions button { flex: 1; min-height: 48px; font: 700 15px var(--px); color: #fff; background: var(--green); border: 3px solid var(--line); box-shadow: inset -3px -3px 0 #3a7a2a, inset 3px 3px 0 #8ad870; text-shadow: 1px 1px 0 var(--line); }
+  .actions #btn-porteur { background: var(--blue); box-shadow: inset -3px -3px 0 #2a5a90, inset 3px 3px 0 #7ab0e8; }
+  .actions button:disabled { background: #5a4a3a; color: #9a8a74; box-shadow: none; text-shadow: none; }
+  .actions button:active:not(:disabled) { transform: translateY(2px); }
+</style>
+</head>
+<body>
+<p class="legende"><b>Maquette v4 · style pixel art</b>L'entreprise vue en coupe, étage par étage. Tout bouge : cueilleurs, trieuses, sécheurs, artisans, chargeurs, et les porteurs qui descendent les sacs. Touche un étage puis « Embaucher ». Les boutons Jour 1, Semaine 2 et Mois 3 montrent l'entreprise qui grandit. Fais défiler vers le bas.</p>
+<div class="app">
+  <div class="hud">
+    <div class="ligne"><div class="argent cadre"><span class="piece">$</span><span id="argent">0 $</span><span class="revenu" id="revenu"></span></div></div>
+    <div class="etapes"><button data-etape="1">Jour 1</button><button data-etape="2">Semaine 2</button><button data-etape="3">Mois 3</button></div>
+  </div>
+  <div class="defile"><div style="height:90px;background:#5aa8e0"></div><canvas id="scene"></canvas></div>
+  <section class="carte">
+    <header><h2 id="carte-nom"></h2><span class="niv" id="carte-niv"></span><span class="astuce">touche un étage</span></header>
+    <p class="stats" id="carte-stats"></p>
+    <div class="actions"><button id="btn-embaucher"></button><button id="btn-porteur"></button></div>
+  </section>
+</div>
+<script src="sim.js"></script>
+<script src="render-pixel.js"></script>
+<script>document.fonts.ready.then(() => { Rendu.decorChange(); }); demarrer();</script>
+</body>
+</html>
