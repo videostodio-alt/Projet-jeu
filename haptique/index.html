@@ -33,8 +33,20 @@
     <h2>Labo haptique</h2>
     <p>Plonge, secoue, tourne, vise. Tout se sent dans la main.</p>
     <button id="demarrer" type="button">Démarrer</button>
-    <small>Sur iPhone, monte le volume : les basses du haut-parleur renforcent les vibrations. Et garde un doigt posé sur l’écran, sinon iOS coupe le moteur haptique.</small>
+    <button id="ouvrir-test" type="button">Tester les vibrations</button>
+    <small>Sur iPhone, monte le volume : les basses du haut-parleur renforcent les vibrations. Et fais bouger un doigt sur l’écran : iOS bloque les vibrations sans contact.</small>
   </div>
+</section>
+
+<section id="test" hidden>
+  <h2>Test</h2>
+  <p>Note les numéros qui vibrent dans ta main.</p>
+  <label class="essai"><b>1. Bascule l’interrupteur</b><input id="natif" type="checkbox" switch></label>
+  <button id="taper" class="essai" type="button">2. Tape ici</button>
+  <div id="frotter" class="essai"><b>3. Frotte ton doigt ici</b><span>Tics demandés : <i id="n3">0</i></span></div>
+  <div id="tenir" class="essai"><b>4. Appuie sans bouger</b><span>Tics demandés : <i id="n4">0</i></span></div>
+  <small id="infos"></small>
+  <button id="fermer-test" type="button">Fermer</button>
 </section>
 
 <script src="js/ios-haptics.js"></script>
@@ -46,5 +58,6 @@
 <script src="js/orbes.js"></script>
 <script src="js/labo.js"></script>
 <script src="js/app.js"></script>
+<script src="js/test.js"></script>
 </body>
 </html>

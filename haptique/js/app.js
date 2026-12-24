@@ -78,7 +78,7 @@ const App = { scene: null, message: null };
     if (App.scene.entrer) App.scene.entrer();
     $('accueil').hidden = true;
     $('astuce').hidden = false;
-    $('astuce').textContent = ok ? 'Garde un doigt posé ici pour sentir les vibrations' : 'Glisse ton doigt pour jouer';
+    $('astuce').textContent = ok ? 'Fais bouger un doigt ici pour sentir les vibrations' : 'Glisse ton doigt pour jouer';
     if (!ok) App.message('Capteurs indisponibles : ouvre le lien dans Safari et autorise les mouvements.');
   }
 

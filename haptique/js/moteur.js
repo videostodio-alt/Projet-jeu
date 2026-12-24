@@ -1,6 +1,6 @@
 // MOTEUR HAPTIQUE : tout ce qui fait vibrer le téléphone passe par ici.
 // Trois sources selon l'appareil :
-//  1. iPhone : le Taptic Engine, via ios-haptics. Il ne répond que si un doigt est posé.
+//  1. iPhone : le Taptic Engine, via ios-haptics. Il faut un doigt sur l'écran, et sans doute qu'il bouge.
 //  2. Android : navigator.vibrate().
 //  3. Partout : des basses dans le haut-parleur, qui font trembler la coque.
 const Haptique = (() => {

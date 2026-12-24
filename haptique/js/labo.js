@@ -50,5 +50,5 @@ const SceneLabo = (() => {
   function surCoup(force) {
     if (active && active.animate) active.animate([{ transform: `scale(${1 - force * 0.09})` }, { transform: 'scale(1)' }], { duration: 160 });
   }
-  return { nom: 'Labo', aide: 'Garde le doigt sur une touche', texte: '#2a0f4a', html: true, construire, surCoup };
+  return { nom: 'Labo', aide: 'Appuie sur une touche et bouge un peu le doigt', texte: '#2a0f4a', html: true, construire, surCoup };
 })();
