@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Labo haptique</title>
+<meta name="claude:search" content="Terrain de jeu haptique pour téléphone : on plonge une bille dans l'eau, on secoue une boîte de billes, on ouvre un coffre au toucher et on cherche des orbes invisibles en réalité augmentée. Douze modes de vibration à essayer au doigt. Haptic playground, vibration demo, motion sensors.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<video id="camera" playsinline muted hidden></video>
+<main>
+  <div id="zone"><canvas id="toile" aria-label="Simulation"></canvas></div>
+  <div id="labo" hidden></div>
+</main>
+<header>
+  <h1 id="titre">Eau</h1>
+  <p id="aide"></p>
+  <div class="outils">
+    <button id="action" type="button" hidden>Action</button>
+    <button id="recentrer" type="button">Recentrer</button>
+    <button id="basses" type="button" aria-pressed="true">Basses : oui</button>
+  </div>
+</header>
+<p id="astuce" hidden></p>
+<p id="message" role="status" hidden></p>
+<nav id="onglets" aria-label="Concepts"></nav>
+
+<section id="accueil">
+  <div>
+    <h2>Labo haptique</h2>
+    <p>Plonge, secoue, tourne, vise. Tout se sent dans la main.</p>
+    <button id="demarrer" type="button">Démarrer</button>
+    <small>Sur iPhone, monte le volume : les basses du haut-parleur renforcent les vibrations. Et garde un doigt posé sur l’écran, sinon iOS coupe le moteur haptique.</small>
+  </div>
+</section>
+
+<script src="js/ios-haptics.js"></script>
+<script src="js/moteur.js"></script>
+<script src="js/capteurs.js"></script>
+<script src="js/eau.js"></script>
+<script src="js/billes.js"></script>
+<script src="js/coffre.js"></script>
+<script src="js/orbes.js"></script>
+<script src="js/labo.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
