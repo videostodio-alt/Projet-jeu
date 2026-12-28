@@ -37,6 +37,7 @@ th:first-child,td:first-child{text-align:left;padding-left:0}td b{font-weight:60
 @media(max-width:600px){.jeu article{grid-template-columns:minmax(0,1fr)}svg{height:320px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--trait)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--doux)}.stack td:first-child::before{content:none}}
 @media(max-width:900px){.chiffres{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body>
+<div id="v2" class="alerte" hidden>Essai version 2, sur des dates dont le résultat est déjà connu. Il montre si l'IA ose, il ne prouve pas qu'elle est bonne.</div>
 <header class="band"><div class="in"><h1 id="titre">Une IA aide-t-elle un bot de trading ?</h1><div id="verdict"><p>Chargement des prix et des réponses déjà obtenues…</p></div><div class="chiffres" id="chiffres"></div></div></header>
 
 <section class="band gris"><div class="in"><h2>Poser les questions à l'IA</h2>
@@ -62,14 +63,14 @@ th:first-child,td:first-child{text-align:left;padding-left:0}td b{font-weight:60
 <p class="note">Effet sur le gain : on rejoue la version E en coupant la chaîne à ce niveau, puis on compare avec la chaîne coupée juste avant. Pour Haiku, on compare avec le bot seul. Il varie avec les frais choisis plus haut.</p></div></section>
 
 <section class="band gris"><div class="in"><h2>Journal des décisions</h2>
-<p>Chaque ligne est un moment où le bot a hésité. Les modèles ne connaissaient ni le produit, ni la date, ni le vrai prix.</p>
+<p>Chaque ligne est un moment où l'IA a été consultée. Les modèles ne connaissaient ni le produit, ni la date, ni le vrai prix.</p>
 <div class="barre"><label>Version <select id="j-version"><option value="E">E, chaîne complète<option value="D">D, Haiku seul</select></label>
 <label>Produit <select id="j-produit"><option value="">Tous</select></label>
 <label>Afficher <select id="j-type"><option value="">Tout<option value="esc">Escalades<option value="ordre">Ordres décidés par l'IA<option value="echec">Échecs</select></label></div>
 <p class="note" id="j-nb"></p><div class="jeu" id="journal"></div><button id="j-plus">Afficher la suite</button></div></section>
 
 <section class="band"><div class="in"><h2>Conclusion et limites</h2><div id="conclusion"></div>
-<p><b>Ce test ne prouve rien pour l'avenir.</b> Il couvre 24 jours, quatre produits et 134 hésitations. Un seul gros mouvement suffit à changer le classement. Aucun gain futur n'est promis, et l'argent est fictif.</p>
+<p><b>Ce test ne prouve rien pour l'avenir.</b> Il couvre 24 jours, quatre produits et <span id="nbq">134</span> questions. Un seul gros mouvement suffit à changer le classement. Aucun gain futur n'est promis, et l'argent est fictif.</p>
 <p>Quelques limites à connaître : le bot a été réglé sur les cinq semaines d'avant, où il perdait déjà. Dividendes et écart entre prix d'achat et de vente sont ignorés. Une perte du jour peut dépasser un peu 3 %, car la vente se fait à la bougie suivante. Les questions sont posées avec 0,05 % de frais, puis les mêmes réponses sont rejouées avec les deux autres niveaux. L'effort « max » n'existe pas dans une page : le dernier niveau est Opus à l'effort le plus haut permis ici.</p></div></section>
 <script src="moteur.js"></script>
 <script>{
@@ -141,8 +142,8 @@ const calculer=()=>{const x=rejeu(),J=x.journal,fini=!x.manque,nb=B.moments.leng
 const pct=(f,v)=>{const t=R.F[f].C.tirages,g=R.F[f][v].apres;return 100*t.filter(x=>g>x).length/t.length};
 const textes=()=>{const f=R.F[REF],b=f.B.gain,c=f.C.gain;
  if(!R.fini){$('titre').textContent='Une IA aide-t-elle un bot de trading ? Le test attend ses réponses';
-  $('verdict').innerHTML=paras([`Sans IA, le bot gagne ${usd(b)} sur 40 000 $ fictifs. Une fausse IA qui répond au hasard gagne ${usd(c)} (médiane de 200 tirages). La vraie IA devra donc battre le hasard, pas seulement le bot.`,R.faits?`${R.faits} hésitations traitées sur ${R.nb}. Le verdict s'affichera à la fin.`:'Lance les questions ci-dessous pour obtenir le verdict.']);
-  $('conclusion').innerHTML='<p>Le verdict viendra quand toutes les hésitations auront une réponse.</p>';$('niveaux_txt').textContent='Le bilan se remplit au fil des réponses. L\'effet sur le gain se calcule à la fin.';
+  $('verdict').innerHTML=paras([`Sans IA, le bot gagne ${usd(b)} sur 40 000 $ fictifs. Une fausse IA qui répond au hasard gagne ${usd(c)} (médiane de 200 tirages). La vraie IA devra donc battre le hasard, pas seulement le bot.`,R.faits?`${R.faits} questions traitées sur ${R.nb}. Le verdict s'affichera à la fin.`:'Lance les questions ci-dessous pour obtenir le verdict.']);
+  $('conclusion').innerHTML='<p>Le verdict viendra quand toutes les questions auront une réponse.</p>';$('niveaux_txt').textContent='Le bilan se remplit au fil des réponses. L\'effet sur le gain se calcule à la fin.';
   $('hasard_txt').textContent='Avant de créditer une IA, il faut vérifier que des réponses tirées au sort ne font pas aussi bien.';return}
  const e=f.E.apres,d=f.D.apres,p=pct(REF,'E'),pd=pct(REF,'D'),mieuxB=e>b,fort=p>=95;
  $('titre').textContent=mieuxB?fort?"L'IA bat le bot seul et le hasard, sur ces 24 jours":"L'IA bat le bot seul, mais pas clairement le hasard":"L'IA ne fait pas mieux que le bot seul";
@@ -192,10 +193,10 @@ let nb=12;const MOT={acheter:'acheter',vendre:'vendre',attendre:'attendre',escal
 const journal=()=>{const v=$('j-version').value,p=$('j-produit').value,t=$('j-type').value;
  const l=Object.entries(R.J[v]).map(([h,d])=>({...B.moments[h],...d,fin:Moteur.resultat(d.etapes)})).sort((a,b)=>a.t-b.t).filter(j=>(!p||j.produit===p)&&(!t||(t==='esc'?j.etapes.some(e=>e.reponse?.action==='escalader'):t==='ordre'?j.fin[0]!=='attendre':j.etapes.some(e=>!e.reponse))));
  $('j-nb').textContent=l.length?`${l.length} décision${l.length>1?'s':''}. Heures UTC.`:'Aucune décision à afficher pour l\'instant.';
- $('journal').innerHTML=l.slice(0,nb).map(j=>`<article><div><b>${esc(j.produit)}</b>, ${date(j.t)}<small>Le bot voulait ${j.bot}. Confiance ${j.conf_bot}/100 (contradiction −${j.pourquoi.contradiction}, agitation −${j.pourquoi.agitation}, enjeu −${j.pourquoi.enjeu}). Position : ${j.position} % du compte.</small></div><div><ol>${j.etapes.map(e=>`<li><b>${B.niveaux[e.niveau].nom}</b> : ${e.reponse?`${MOT[e.reponse.action]}${e.reponse.taille_pct?` ${e.reponse.taille_pct} %`:''}, confiance ${e.reponse.confiance}. ${esc(e.reponse.raison)}`:esc(e.erreur)}</li>`).join('')}</ol><small>Décision retenue : ${MOT[j.fin[0]]}${j.fin[0]==='attendre'?'':` ${Math.round(100*j.fin[1])} %`}, après ${nf(j.fin[2],1)} s</small></div></article>`).join('');$('j-plus').hidden=l.length<=nb};
+ $('journal').innerHTML=l.slice(0,nb).map(j=>`<article><div><b>${esc(j.produit)}</b>, ${date(j.t)}<small>${B.version===2&&j.bot==='attendre'?'Point du jour.':`Le bot voulait ${j.bot}.`} Confiance ${j.conf_bot}/100 (contradiction −${j.pourquoi.contradiction}, agitation −${j.pourquoi.agitation}, enjeu −${j.pourquoi.enjeu}). Position : ${j.position} % du compte.</small></div><div><ol>${j.etapes.map(e=>`<li><b>${B.niveaux[e.niveau].nom}</b> : ${e.reponse?`${MOT[e.reponse.action]}${e.reponse.taille_pct?` ${e.reponse.taille_pct} %`:''}, confiance ${e.reponse.confiance}. ${esc(e.reponse.raison)}`:esc(e.erreur)}</li>`).join('')}</ol><small>Décision retenue : ${MOT[j.fin[0]]}${j.fin[0]==='attendre'?'':` ${Math.round(100*j.fin[1])} %`}, après ${nf(j.fin[2],1)} s</small></div></article>`).join('');$('j-plus').hidden=l.length<=nb};
 for(const i of ['j-version','j-produit','j-type'])$(i).onchange=()=>{nb=12;journal()};$('j-plus').onclick=()=>{nb+=24;journal()};
 const afficher=()=>{textes();tables();courbe();hasard();cache();journal();
- $('chiffres').innerHTML=[[nf(B.decisions),'décisions du bot'],[nf(R.nb),`hésitations, soit ${nf(100*R.nb/B.decisions,2)} %`],[[0,1,2,3].map(appels).join(' / '),'questions à Haiku / Sonnet / Opus / Opus haut'],[cout(depense()),'équivalent API estimé, sur 5 $ permis']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+ $('chiffres').innerHTML=[[nf(B.decisions),'décisions du bot'],[nf(R.nb),`consultations de l'IA, soit ${nf(100*R.nb/B.decisions,2)} %`],[[0,1,2,3].map(appels).join(' / '),'questions à Haiku / Sonnet / Opus / Opus haut'],[cout(depense()),'équivalent API estimé, sur 5 $ permis']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
  const q=Math.round(100*R.faits/R.nb);$('jauge').firstElementChild.style.width=q+'%';$('jauge').setAttribute('aria-valuenow',q);boutons()};
 $('essai').onclick=()=>lancer(5,['D']);$('lot').onclick=()=>lancer(25);$('stop').onclick=()=>{arret=true;$('stop').hidden=true};
 $('frais').onclick=e=>{const f=e.target.dataset.f;if(f&&R){frais=f;tables();courbe();hasard();cache()}};
@@ -206,6 +207,7 @@ $('frais').onclick=e=>{const f=e.target.dataset.f;if(f&&R){frais=f;tables();cour
  $('legende').innerHTML=V.map(v=>`<span>${cle(v)}${v}. ${NOM[v]}</span>`).join('');
  $('frais').innerHTML+=Object.keys(B.frais).map(f=>`<button data-f="${f}">${nf(f*100,2)} %</button>`).join('');
  [...new Set(B.moments.map(m=>m.produit))].forEach(p=>$('j-produit').add(new Option(p,p)));
+ $('nbq').textContent=B.moments.length;if(B.version===2){document.title='Bot et IA audacieuse, essai';$('v2').hidden=false}
  calculer();const ro=new ResizeObserver(()=>{courbe();hasard()});ro.observe($('courbe'));
  $('etat').textContent='Connexion à Claude et aux réponses déjà gardées…';
  const use=n=>window.claude?window.claude.use(n).catch(()=>null):null;const [s,d]=await Promise.all([use('sample'),use('db')]);

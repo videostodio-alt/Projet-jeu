@@ -39,6 +39,15 @@ de tokens (le coût affiché est une estimation), et le format JSON est demandé
 **2. Avec une clé API (facultatif, payant).** `python3 lancer.py estimation`, puis `essai`, puis `reel`.
 La clé n'est jamais écrite dans un fichier.
 
+## Version 2 : une IA qui prend position
+En version 1, l'IA était consultée à des moments où le bot ne voulait rien faire : elle ne changeait presque rien.
+- **En direct** (`python3 direct.py`, dossier `page_direct/`) : une décision par jour et par produit, avec le nom, les chiffres,
+  l'histoire et l'actualité trouvée sur le web. Jugée seulement sur les prix à partir du 29/12/2026. C'est le vrai test.
+- **Essai** (`python3 page.py v2`, dossier `page_v2/`) : mêmes dates de décembre, données anonymes, IA consultée à chaque ordre
+  voulu par le bot et une fois par jour. Les résultats de décembre étaient déjà connus : cet essai ne prouve rien.
+- Les consignes sont dans `consignes_v2.py`.
+- Pour avancer le test en direct, relancer `python3 direct.py`, puis republier `page_direct/direct.json`.
+
 ## Simplifications à connaître
 - Période commune aux quatre produits, pour que la comparaison porte sur les mêmes jours.
 - Les questions sont posées avec 0,05 % de frais ; les mêmes réponses sont rejouées à 0,02 % et 0,10 %.

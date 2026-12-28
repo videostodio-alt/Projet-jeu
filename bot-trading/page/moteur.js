@@ -123,6 +123,6 @@ const Moteur = (() => {
     }
     return etapes;
   }
-  return { jouer, verifier, decider, resultat, avecAvis, CAPITAL };
+  return { Compte, jouer, verifier, decider, resultat, avecAvis, CAPITAL };
 })();
 if (typeof module !== 'undefined') module.exports = Moteur;
