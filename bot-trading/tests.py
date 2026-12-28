@@ -252,5 +252,43 @@ class TestPasDeTriche(unittest.TestCase):
         self.assertEqual([b.t for b in nettoyer(brut)], [0, 600, 900])
 
 
+class TestOracle(unittest.TestCase):
+    """L'oracle doit égaler la meilleure de TOUTES les suites d'ordres possibles, essayées une par une."""
+    def test_contre_toutes_les_combinaisons(self):
+        import random
+        from itertools import product
+        from oracle import jouer_oracle, prix
+        r = random.Random(3)
+        for essai in range(60):
+            p, b = 100.0, []
+            for i in range(10):
+                q = p * (1 + r.gauss(0, 0.004))
+                b.append(Bougie(300 * i, p, max(p, q) * 1.001, min(p, q) * 0.999, q))
+                p = q * (1 + r.gauss(0, 0.001))
+            for mode in ("ouverture", "extremes"):
+                for frais in (0.0005, 0.002):
+                    record = 0
+                    for plan in product((False, True), repeat=9):
+                        cash, qte = 1.0, 0.0
+                        for x, veut in zip(b[1:], plan):
+                            achat, vente = prix(x, mode)
+                            if veut and not qte:
+                                cash, qte = 0.0, cash / (1 + frais) / achat
+                            elif qte and not veut:
+                                cash, qte = qte * vente * (1 - frais), 0.0
+                        record = max(record, cash + qte * b[-1].c)
+                    # voir toute la période, de deux façons : plan complet, et fenêtre glissante assez longue
+                    self.assertAlmostEqual(jouer_oracle(b, 99, frais, mode)[0], record, 10)
+                    self.assertAlmostEqual(jouer_oracle(b, 9, frais, mode)[0], record, 10)
+                    self.assertLessEqual(jouer_oracle(b, 3, frais, mode)[0], record + 1e-12)
+
+    def test_ne_voit_pas_plus_loin_que_permis(self):
+        from oracle import premier_geste
+        # Le bond est à la 8e bougie. La 2e et la 3e sont un peu moins chères : c'est là qu'il faut acheter.
+        b = bougies((100, 100), (99.99, 99.99), (99.99, 100), *[(100, 100)] * 4, (100, 200))
+        self.assertFalse(premier_geste(b[1:7], False, 0.0005, "ouverture"))     # invisible à 6 bougies
+        self.assertTrue(premier_geste(b[2:8], False, 0.0005, "ouverture"))
+
+
 if __name__ == "__main__":
     unittest.main()

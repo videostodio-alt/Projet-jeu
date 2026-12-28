@@ -48,6 +48,10 @@ En version 1, l'IA était consultée à des moments où le bot ne voulait rien f
 - Les consignes sont dans `consignes_v2.py`.
 - Pour avancer le test en direct, relancer `python3 direct.py`, puis republier `page_direct/direct.json`.
 
+## Expérience : et si le bot voyait l'avenir ?
+`python3 oracle.py` calcule le gain maximum d'un bot qui triche et connaît les 6 prochaines bougies.
+C'est un plafond théorique, impossible à atteindre en vrai.
+
 ## Simplifications à connaître
 - Période commune aux quatre produits, pour que la comparaison porte sur les mêmes jours.
 - Les questions sont posées avec 0,05 % de frais ; les mêmes réponses sont rejouées à 0,02 % et 0,10 %.
