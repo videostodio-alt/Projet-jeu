@@ -4,4 +4,6 @@ __pycache__/
 # Essais avec de fausses IA
 reponses/simulation/
 resultats/simulation.json
-resultats/page_simulation.html
+# Prix Yahoo dans la page : non republiés
+page/marche.json
+page/base.json

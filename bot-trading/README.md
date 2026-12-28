@@ -19,21 +19,25 @@ Au moindre problème (réponse invalide, délai, plafond), le bot attend.
 | `fausses_ia.py` | fausses IA gratuites (tests et version C) |
 | `calibrer.py` | règle le bot sur les premiers 60 %, puis fige le résultat |
 | `lancer.py` | lance le test |
-| `page.py`, `modele_page.html` | fabriquent la page de résultats |
-| `tests.py` | tests gratuits, dont des exemples calculés à la main |
+| `page.py` | prépare les données de la page |
+| `page/index.html`, `page/moteur.js` | la page qui fait le test et montre les résultats |
+| `tests.py`, `tests_page.js` | tests gratuits, dont des exemples calculés à la main |
 
-## Lancer
+## Deux façons de faire le test
+**1. Sans clé API (celle qu'on utilise).** La page `page/` pose les questions aux vrais modèles avec le compte
+Claude de la personne qui l'ouvre dans claude.ai. Elle contient le même moteur, en JavaScript.
 ```
 python3 donnees.py             # télécharger les prix
-python3 tests.py -v            # tests, gratuit
-python3 lancer.py estimation   # appels et coût prévus, gratuit
-python3 lancer.py simulation   # tout le test avec de fausses réponses, gratuit
-pip install anthropic          # seulement pour les vrais appels
-python3 lancer.py essai        # 5 vrais appels Haiku
-python3 lancer.py reel         # le vrai test
+python3 tests.py -v            # tests du code Python
+python3 lancer.py simulation   # tout le test avec de fausses réponses
+python3 page.py                # prépare les données de la page
+node tests_page.js             # vérifie que la page calcule exactement comme Python
 ```
-La clé API n'est jamais écrite dans un fichier. Les réponses payées sont gardées dans `reponses/reel/` :
-relancer ne les repaie pas.
+Différences avec l'API : pas d'effort « max » (le dernier niveau est Opus à l'effort « high »), pas de vrai compte
+de tokens (le coût affiché est une estimation), et le format JSON est demandé puis vérifié par le code.
+
+**2. Avec une clé API (facultatif, payant).** `python3 lancer.py estimation`, puis `essai`, puis `reel`.
+La clé n'est jamais écrite dans un fichier.
 
 ## Simplifications à connaître
 - Période commune aux quatre produits, pour que la comparaison porte sur les mêmes jours.

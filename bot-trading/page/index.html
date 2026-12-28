@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bot et chaîne d'IA</title>
+<meta name="claude:search" content="Banc d'essai en français d'un bot de trading fictif aidé par une chaîne d'IA (Haiku, Sonnet, Opus). On lance les questions à Claude depuis la page, puis on compare cinq versions en courbes, on change les frais et on lit le journal des décisions. Page blanche et bleue, style bulletin scientifique. Backtest, simulation, tableau de bord.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#eef0f4);--doux:light-dark(#555b66,#a9b0bc);--trait:light-dark(#d9dce1,#2c323b);--champ:light-dark(#0b4f8a,#0c3a63);--fond2:light-dark(#f3f5f7,#171c23);
+--A:light-dark(#6b7078,#9aa1ab);--B:light-dark(#2a78d6,#3987e5);--C:light-dark(#b37a00,#d6a400);--D:light-dark(#12855c,#199e70);--E:light-dark(#c1121f,#e5484d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+header{background:var(--champ);color:#fff}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:0 0 16px;font-weight:600;max-width:22em;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 10px;font-weight:600}
+p{max-width:68ch;margin:0 0 14px}.note{color:var(--doux);font-size:15px}
+header p{font-size:18px}.alerte{background:#ffd34d;color:#10131a;padding:10px max(5vw,16px);font-weight:600}
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;margin-top:26px}
+.chiffres div{border-top:1px solid #ffffff66;padding-top:8px;font-size:15px}.chiffres b{display:block;font-size:30px;line-height:1.2;font-weight:600}
+.fort{background:var(--champ);color:#fff;border-color:var(--champ)}button:disabled{opacity:.45;cursor:default}.jauge{height:12px;border-radius:6px;background:var(--trait);overflow:hidden;margin:6px 0 12px}.jauge i{display:block;height:100%;width:0;background:var(--E)}
+.gris{background:var(--fond2)}
+.barre{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}legend{float:left;margin-right:8px;color:var(--doux);font-size:15px}
+button,select{font:16px Literata,Georgia,serif;min-height:44px;padding:6px 14px;border:1px solid var(--trait);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,svg:focus-visible{outline:3px solid var(--B);outline-offset:2px}
+.cle{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:7px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;margin:8px 0}
+.boite{position:relative}svg{display:block;width:100%;height:400px;touch-action:pan-y}svg text{fill:var(--doux);font:13px Literata,Georgia,serif}
+.bulle{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--trait);border-radius:4px;padding:8px 10px;font-size:14px;line-height:1.5;box-shadow:0 2px 10px #0003;display:none;white-space:nowrap}
+.bulle span{float:right;margin-left:18px;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--trait)}th{font-size:14px;color:var(--doux);font-weight:400;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left;padding-left:0}td b{font-weight:600}
+.jeu{display:grid;gap:0}.jeu article{border-top:1px solid var(--trait);padding:14px 0;display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:6px 28px}
+.jeu ol{margin:0;padding:0;list-style:none}.jeu li{margin-bottom:6px}.jeu small{color:var(--doux);font-size:14px;display:block}
+@media(max-width:600px){.jeu article{grid-template-columns:minmax(0,1fr)}svg{height:320px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--trait)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--doux)}.stack td:first-child::before{content:none}}
+@media(max-width:900px){.chiffres{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body>
+<header class="band"><div class="in"><h1 id="titre">Une IA aide-t-elle un bot de trading ?</h1><div id="verdict"><p>Chargement des prix et des réponses déjà obtenues…</p></div><div class="chiffres" id="chiffres"></div></div></header>
+
+<section class="band gris"><div class="in"><h2>Poser les questions à l'IA</h2>
+<p>Les vrais modèles répondent avec ton compte Claude : pas de clé API, pas de facture API, mais chaque question compte dans les limites de ton abonnement. Au premier clic, Claude te demande ton accord. Les réponses sont gardées : tu peux fermer la page et reprendre plus tard, rien n'est demandé deux fois.</p>
+<div class="barre"><button id="essai" class="fort" disabled>Essayer 5 questions à Haiku</button><button id="lot" class="fort" disabled>Lancer 25 questions</button><button id="stop" hidden>Arrêter après cette réponse</button></div>
+<div class="jauge" id="jauge" role="progressbar" aria-label="Avancement du test" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+<p id="etat" role="status" class="note"></p></div></section>
+
+<section class="band"><div class="in"><h2>Gain ou perte des cinq versions</h2>
+<p class="note" id="periode"></p>
+<div class="barre"><fieldset id="frais"><legend>Frais par ordre</legend></fieldset></div>
+<div class="legende" id="legende"></div>
+<div class="boite"><svg id="courbe" role="img" tabindex="0" aria-label="Courbes de gain des versions A à E ; les valeurs finales sont dans le tableau dessous"></svg><div class="bulle" id="bulle"></div></div>
+<div class="scroll"><table class="stack" id="versions"><thead><tr><th>Version<th>Gain avant coût de l'IA<th>Coût de l'IA<th>Gain après coût de l'IA<th>Pire baisse en route<th>Ordres passés<th>Frais payés</tr></thead><tbody></tbody></table></div>
+<p class="note">La courbe C montre le tirage médian des 200. Son gain est la médiane. Le coût de l'IA est une estimation : ce que ces appels coûteraient avec l'API payante, d'après la longueur des questions et une longueur de réponse supposée. La page ne connaît pas le vrai nombre de tokens.</p></div></section>
+
+<section class="band gris"><div class="in"><h2>Face au hasard</h2><p id="hasard_txt"></p>
+<div class="boite"><svg id="hasard" style="height:260px" role="img" aria-label="Répartition des 200 tirages au hasard, avec la position de B, D et E"></svg></div>
+<p class="note">Chaque barre compte les tirages de fausse IA qui finissent dans cette tranche de gain. Les traits montrent B, D et E après coût de l'IA.</p></div></section>
+
+<section class="band"><div class="in"><h2>Ce que chaque niveau d'IA apporte</h2><p id="niveaux_txt"></p>
+<div class="scroll"><table class="stack" id="niveaux"><thead><tr><th>Niveau<th>Appels / plafond<th>Coût<th>Taux d'escalade<th>Acheter<th>Vendre<th>Attendre<th>Échecs<th>Délai médian<th>Effet sur le gain, coût déduit</tr></thead><tbody></tbody></table></div>
+<p class="note">Effet sur le gain : on rejoue la version E en coupant la chaîne à ce niveau, puis on compare avec la chaîne coupée juste avant. Pour Haiku, on compare avec le bot seul. Il varie avec les frais choisis plus haut.</p></div></section>
+
+<section class="band gris"><div class="in"><h2>Journal des décisions</h2>
+<p>Chaque ligne est un moment où le bot a hésité. Les modèles ne connaissaient ni le produit, ni la date, ni le vrai prix.</p>
+<div class="barre"><label>Version <select id="j-version"><option value="E">E, chaîne complète<option value="D">D, Haiku seul</select></label>
+<label>Produit <select id="j-produit"><option value="">Tous</select></label>
+<label>Afficher <select id="j-type"><option value="">Tout<option value="esc">Escalades<option value="ordre">Ordres décidés par l'IA<option value="echec">Échecs</select></label></div>
+<p class="note" id="j-nb"></p><div class="jeu" id="journal"></div><button id="j-plus">Afficher la suite</button></div></section>
+
+<section class="band"><div class="in"><h2>Conclusion et limites</h2><div id="conclusion"></div>
+<p><b>Ce test ne prouve rien pour l'avenir.</b> Il couvre 24 jours, quatre produits et 134 hésitations. Un seul gros mouvement suffit à changer le classement. Aucun gain futur n'est promis, et l'argent est fictif.</p>
+<p>Quelques limites à connaître : le bot a été réglé sur les cinq semaines d'avant, où il perdait déjà. Dividendes et écart entre prix d'achat et de vente sont ignorés. Une perte du jour peut dépasser un peu 3 %, car la vente se fait à la bougie suivante. Les questions sont posées avec 0,05 % de frais, puis les mêmes réponses sont rejouées avec les deux autres niveaux. L'effort « max » n'existe pas dans une page : le dernier niveau est Opus à l'effort le plus haut permis ici.</p></div></section>
+<script src="moteur.js"></script>
+<script>{
+const $=i=>document.getElementById(i),NOM={A:'Acheter et garder',B:'Bot seul',C:'Bot + hasard',D:'Bot + Haiku',E:'Bot + chaîne complète'},V=[...'ABCDE'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const nf=(x,d=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd=(x,d=0)=>(x>0?'+':x<0?'−':'')+nf(Math.abs(x),d)+' $',cout=x=>x?nf(x,x<.01?4:x<.1?3:2)+' $':'0 $';
+const date=(t,h=true)=>new Date(t*1000).toLocaleString('fr-FR',{day:'numeric',month:'short',...(h?{hour:'2-digit',minute:'2-digit'}:{}),timeZone:'UTC'});
+const cle=v=>`<i class="cle" style="background:var(--${v})"></i>`,paras=a=>a.map(p=>`<p>${esc(p)}</p>`).join('');
+const REF='0.0005';let frais=REF,B,L,R=null,sample=null,db=null,memoire=new Map(),enCours=false,arret=false,ping=false;
+
+/* ---------- questions, réponses gardées, plafonds ---------- */
+const empreinte=t=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+ a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return (b>>>0).toString(36)+(a>>>0).toString(36)};
+const complet=(k,q)=>B.consignes[k]+q,ident=(k,q)=>`n${k}-`+empreinte(B.niveaux[k].modele+B.niveaux[k].effort+complet(k,q));
+const coutEstime=(k,q)=>(complet(k,q).length/B.car_par_token*B.niveaux[k].prix_entree+B.niveaux[k].sortie*B.niveaux[k].prix_sortie)/1e6;
+const appels=k=>[...memoire.values()].reduce((s,r)=>s+(r.niveau===k?r.essais:0),0),depense=()=>[...memoire.values()].reduce((s,r)=>s+r.essais*(r.cout||0),0);
+const plafond=(k,q='')=>appels(k)>=B.niveaux[k].max_appels?"plafond d'appels atteint":depense()+coutEstime(k,q)>5?'plafond de dépense atteint':null;
+const connu=(k,q)=>{const r=memoire.get(ident(k,q));return r?.fini?r:null};
+const texteQ=(h,c)=>B.moments[h].q.replace(':@}',':'+Math.round(10*c.part())*10+'}');
+/* Rejoue D et E avec les réponses connues. S'arrête à la première qui manque. */
+const rejeu=(versions=['D','E'])=>{const journal={D:{},E:{}};
+ const x=Moteur.jouer(L,versions,+REF,(v,h,c)=>{const e=Moteur.decider(texteQ(h,c),v==='D'?0:3,connu,plafond);journal[v][h]={etapes:e,position:Math.round(100*c.part())};return Moteur.resultat(e)});
+ return {...x,journal}};
+
+const garder=async r=>{memoire.set(r.cle,r);await db.doc('reponses/'+r.cle).set(r)};
+const PAUSE={not_granted:"Tu n'as pas autorisé la page à utiliser Claude. Recharge la page pour qu'elle te le redemande.",sampling_disabled:"Claude n'est pas disponible pour ce compte.",rate_limited:'Claude demande une pause (limite de ton abonnement ou trop de questions). Attends un peu, puis relance : tout est gardé.',session_expired:'Reconnecte-toi à Claude, puis relance.'};
+const demander=async(k,q)=>{const n=B.niveaux[k],id=ident(k,q),avant=memoire.get(id);
+ const r={cle:id,niveau:k,essais:(avant?.essais||0)+1,fini:false,reponse:null,erreur:null,latence:0,cout:coutEstime(k,q),modele:n.modele,effort:n.effort};
+ await garder(r);                                   /* comptée avant l'appel, même si la page se ferme */
+ const ctl=new AbortController(),t0=performance.now(),min=setTimeout(()=>ctl.abort(),n.delai*1000);let f;
+ try{const x=await sample(complet(k,q),{model:n.modele,effort:n.effort,modelTier:['quick','default','complex','complex'][k],cache:false,signal:ctl.signal});
+  if(x.modelApplied!==n.modele)f={erreur:`un autre modèle que ${n.nom} a répondu`};
+  else{const rep=x.truncated?null:Moteur.verifier(x.text,k);f=rep?{reponse:rep}:{erreur:'réponse invalide',brut:String(x.text).slice(0,300)}}
+ }catch(e){if(e?.code==='cancelled')f={erreur:'délai dépassé'};
+  else if(['refused','empty_completion','upstream_error'].includes(e?.code))f={erreur:'erreur : '+e.code};
+  else throw {pause:PAUSE[e?.code]||`Claude n'a pas pu répondre (${e?.code||e}).`}}
+ finally{clearTimeout(min)}
+ const fin={...r,...f,fini:true,latence:Math.round((performance.now()-t0)/10)/100};await garder(fin);return fin};
+
+const lancer=async(nb,versions)=>{if(enCours)return;enCours=true;arret=false;boutons();let faits=0,suite=0;
+ const dire=t=>$('etat').textContent=t;
+ try{if(!ping){dire("En attente de ton accord, puis d'une réponse de Haiku…");const n=B.niveaux[0];
+   if(plafond(0))throw {pause:'Le plafond de questions à Haiku est atteint.'};
+   const p=memoire.get('verification'),r={cle:'verification',niveau:0,essais:(p?.essais||0)+1,fini:true,cout:.0001};await garder(r);
+   let x;try{x=await sample('Réponds seulement : ok',{model:n.modele,effort:n.effort,modelTier:'quick',cache:false})}catch(e){throw {pause:PAUSE[e?.code]||`Claude n'a pas pu répondre (${e?.code||e}).`}}
+   if(x.modelApplied!==n.modele)throw {pause:"Haiku 5.5 n'est pas disponible ici : un autre modèle a répondu. Le test s'arrête, car le résultat serait faux."};ping=true}
+  while(faits<nb&&!arret){const {manque}=rejeu(versions);if(!manque)break;
+   dire(`Question ${faits+1} sur ${nb} : ${B.niveaux[manque.niveau].nom} réfléchit…`);
+   const r=await demander(manque.niveau,manque.texte);faits++;suite=r.reponse?0:suite+1;calculer();
+   if(suite>=3)throw {pause:`Trois échecs de suite (${r.erreur}). Je m'arrête pour ne rien gâcher.`}}
+  dire(R.fini?'Test terminé.':`${faits} question${faits>1?'s':''} posée${faits>1?'s':''}. Tu peux continuer.`);
+ }catch(e){dire(e.pause||'Arrêt : '+(e.message||e.code||e))}
+ enCours=false;calculer()};
+const boutons=()=>{const pret=sample&&db&&!enCours,vide=!R||!Object.keys(R.J.D).length||![...memoire.values()].some(r=>r.fini&&r.reponse);
+ $('essai').hidden=!vide;$('essai').disabled=!pret;$('lot').hidden=vide&&!enCours;$('lot').disabled=!pret||R?.fini;$('stop').hidden=!enCours};
+
+/* ---------- calcul des résultats ---------- */
+const calculer=()=>{const x=rejeu(),J=x.journal,fini=!x.manque,nb=B.moments.length;
+ const tk=x.manque?x.jusqua:B.calibrage.fin,faitsM=fini?nb:Object.keys(J.E).length;
+ const unique=j=>{const m=new Map();for(const d of Object.values(j))for(const e of d.etapes)if(e.cle)m.set(e.cle,e);return [...m.values()]};
+ const eD=unique(J.D),eE=unique(J.E),somme=l=>l.reduce((s,e)=>s+e.cout,0);
+ const joue=(v,f,k=3)=>Moteur.jouer(L,[v],+f,(w,h)=>{const d=J[w][h];if(!d)throw {manque:1};return Moteur.resultat(d.etapes.slice(0,k+1))}).bilans[v];
+ const C={A:0,B:0,C:0,D:somme(eD),E:somme(eE)},F={};
+ for(const f in B.frais){const b=B.frais[f];F[f]={A:b.A,B:b.B,C:b.C};for(const v of 'DE')F[f][v]=joue(v,f);
+  F[f].etages=fini?[0,1,2,3].map(k=>joue('E',f,k).gain):null;for(const v of V)F[f][v].apres=F[f][v].gain-C[v]}
+ const tous=new Map([...eD,...eE].map(e=>[e.cle,e]));
+ R={fini,faits:faitsM,nb,F,C,J,eE,tous:[...tous.values()],jusqua:tk};afficher()};
+const pct=(f,v)=>{const t=R.F[f].C.tirages,g=R.F[f][v].apres;return 100*t.filter(x=>g>x).length/t.length};
+const textes=()=>{const f=R.F[REF],b=f.B.gain,c=f.C.gain;
+ if(!R.fini){$('titre').textContent='Une IA aide-t-elle un bot de trading ? Le test attend ses réponses';
+  $('verdict').innerHTML=paras([`Sans IA, le bot gagne ${usd(b)} sur 40 000 $ fictifs. Une fausse IA qui répond au hasard gagne ${usd(c)} (médiane de 200 tirages). La vraie IA devra donc battre le hasard, pas seulement le bot.`,R.faits?`${R.faits} hésitations traitées sur ${R.nb}. Le verdict s'affichera à la fin.`:'Lance les questions ci-dessous pour obtenir le verdict.']);
+  $('conclusion').innerHTML='<p>Le verdict viendra quand toutes les hésitations auront une réponse.</p>';$('niveaux_txt').textContent='Le bilan se remplit au fil des réponses. L\'effet sur le gain se calcule à la fin.';
+  $('hasard_txt').textContent='Avant de créditer une IA, il faut vérifier que des réponses tirées au sort ne font pas aussi bien.';return}
+ const e=f.E.apres,d=f.D.apres,p=pct(REF,'E'),pd=pct(REF,'D'),mieuxB=e>b,fort=p>=95;
+ $('titre').textContent=mieuxB?fort?"L'IA bat le bot seul et le hasard, sur ces 24 jours":"L'IA bat le bot seul, mais pas clairement le hasard":"L'IA ne fait pas mieux que le bot seul";
+ $('verdict').innerHTML=paras([`Coût de l'IA déduit, avec 0,05 % de frais : la chaîne complète finit à ${usd(e)}, Haiku seul à ${usd(d)}, le bot seul à ${usd(b)}. Le hasard fait ${usd(c)} en médiane.`,`La chaîne complète fait mieux que ${nf(p)} % des 200 tirages au hasard, Haiku seul mieux que ${nf(pd)} %. En dessous de 95 %, on ne peut pas exclure un simple coup de chance. Et 24 jours ne prouvent rien.`]);
+ $('hasard_txt').textContent=`Avec 0,05 % de frais, la chaîne complète dépasse ${nf(p)} % des tirages. Pour parler d'un vrai talent, il faudrait au moins 95 %, et sur bien plus de jours.`;
+ const ef=k=>f.etages[k]-(k?f.etages[k-1]:b)-R.eE.filter(x=>x.niveau===k).reduce((s,x)=>s+x.cout,0);
+ const phrase=B.niveaux.map((n,k)=>{const nb=R.eE.filter(x=>x.niveau===k).length;return nb?`${n.nom} ${ef(k)>=0?'ajoute':'enlève'} ${nf(Math.abs(ef(k)))} $ (${nb} question${nb>1?'s':''})`:`${n.nom} n'a jamais été appelé`}).join(' ; ')+'.';
+ $('niveaux_txt').textContent='Avec 0,05 % de frais, coût déduit : '+phrase;
+ $('conclusion').innerHTML=paras([`L'IA fait-elle mieux que le bot seul ? ${mieuxB?'Oui':'Non'}, de ${nf(Math.abs(e-b))} $ ${mieuxB?'en plus':'en moins'} avec la chaîne complète.`,`Fait-elle mieux que le hasard ? ${fort?'Oui sur cette période':p>=50?'Un peu, mais pas assez pour exclure la chance':'Non'} : elle dépasse ${nf(p)} % des tirages.`,`Les niveaux au-dessus de Haiku servent-ils ? ${e>d?`Sur ce test, la chaîne complète finit ${nf(e-d)} $ au-dessus de Haiku seul`:`Non sur ce test : la chaîne complète finit ${nf(d-e)} $ sous Haiku seul`}. Ils n'ont répondu qu'à ${R.eE.filter(x=>x.niveau>0).length} questions, c'est trop peu pour juger.`])};
+
+/* ---------- affichage ---------- */
+const pas=(a,b,n)=>{const r=(b-a)/n,p=10**Math.floor(Math.log10(r));return [1,2,5,10].map(k=>k*p).find(k=>k>=r)};
+let etat;
+const visibles=()=>V.filter(v=>'ABC'.includes(v)||R.F[frais][v].courbe.length>1&&R.faits);
+const courbe=()=>{const s=$('courbe'),W=s.clientWidth,H=s.clientHeight,F=R.F[frais],g=62,d=26,h=12,b=28;
+ const S=visibles().map(v=>[v,F[v].courbe.map(([t,y])=>[t,y-B.capital])]),ys=S.flatMap(x=>x[1].map(p=>p[1]));let lo=Math.min(0,...ys),hi=Math.max(0,...ys);
+ const k=pas(lo,hi,5);lo=Math.floor(lo/k)*k;hi=Math.ceil(hi/k)*k;const P=S[0][1],t0=P[0][0],t1=P.at(-1)[0];
+ const X=t=>g+(t-t0)/(t1-t0)*(W-g-d),Y=y=>h+(hi-y)/(hi-lo)*(H-h-b);let o='';
+ for(let y=lo;y<=hi+1e-9;y+=k)o+=`<line x1="${g}" x2="${W-d}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--${Math.abs(y)<1e-9?'doux':'trait'})"/><text x="${g-8}" y="${Y(y)+4}" text-anchor="end">${usd(y)}</text>`;
+ const nj=W<500?7:4;for(let t=Math.ceil(t0/86400)*86400;t<=t1;t+=86400*nj)if(X(t)<W-d-20)o+=`<text x="${X(t)}" y="${H-8}" text-anchor="middle">${date(t,false)}</text>`;
+ for(const [v,p] of S)o+=`<path fill="none" stroke="var(--${v})" stroke-width="2" stroke-linejoin="round" d="M${p.map(([t,y])=>X(t).toFixed(1)+' '+Y(y).toFixed(1)).join('L')}"/>`;
+ const fin=S.filter(([,p])=>p.at(-1)[0]>=t1).map(([v,p])=>[v,Y(p.at(-1)[1])]).sort((a,b)=>a[1]-b[1]);fin.forEach((f,i)=>{if(i&&f[1]<fin[i-1][1]+15)f[1]=fin[i-1][1]+15});
+ for(const [v,y] of fin)o+=`<text x="${W-d+7}" y="${y+4}" style="font-weight:600;fill:var(--ink)">${v}</text>`;
+ s.innerHTML=o+`<line id="fil" y1="${h}" y2="${H-b}" stroke="var(--ink)" visibility="hidden"/>`;etat={S,X,P,W,i:P.length-1}};
+const montre=i=>{const {S,X,P,W}=etat;etat.i=i=Math.max(0,Math.min(P.length-1,i));const x=X(P[i][0]),f=$('fil'),b=$('bulle');
+ f.setAttribute('x1',x);f.setAttribute('x2',x);f.setAttribute('visibility','visible');
+ b.innerHTML=date(P[i][0])+' UTC<br>'+S.filter(([,p])=>p[i]).map(([v,p])=>`${cle(v)}${v} <span>${usd(p[i][1])}</span>`).join('<br>');b.style.display='block';
+ b.style.left=Math.min(Math.max(0,x+(x>W/2?-b.offsetWidth-12:12)),W-b.offsetWidth)+'px';b.style.top='16px'};
+const cache=()=>{$('bulle').style.display='none';$('fil')?.setAttribute('visibility','hidden')};
+$('courbe').onpointermove=$('courbe').onpointerdown=e=>{if(!etat)return;const x=e.clientX-$('courbe').getBoundingClientRect().left;let m=0,md=1e9;etat.P.forEach((p,i)=>{const q=Math.abs(etat.X(p[0])-x);if(q<md)md=q,m=i});montre(m)};
+$('courbe').onpointerleave=$('courbe').onblur=cache;$('courbe').onkeydown=e=>{const k={ArrowLeft:-6,ArrowRight:6}[e.key];if(k&&etat){e.preventDefault();montre(etat.i+k)}};
+const hasard=()=>{const s=$('hasard'),W=s.clientWidth,H=s.clientHeight,F=R.F[frais],T=F.C.tirages,M=(R.fini?['B','D','E']:['B']).map(v=>[v,F[v].apres]);
+ let lo=Math.min(...T,...M.map(m=>m[1])),hi=Math.max(...T,...M.map(m=>m[1]));const k=pas(lo,hi,W<500?10:18);lo=Math.floor(lo/k)*k;hi=Math.ceil(hi/k)*k;
+ const n=Math.round((hi-lo)/k),N=Array(n).fill(0);T.forEach(t=>N[Math.min(n-1,Math.floor((t-lo)/k))]++);const mx=Math.max(...N),g=16,h=64,b=28,X=v=>g+(v-lo)/(hi-lo)*(W-2*g);let o='';
+ N.forEach((c,i)=>{const x=X(lo+i*k)+1,w=X(lo+(i+1)*k)-x-1,e=(H-h-b)*c/mx;o+=`<rect x="${x}" width="${w}" y="${H-b-e}" height="${e}" rx="2" fill="var(--C)"><title>${c} tirages entre ${usd(lo+i*k)} et ${usd(lo+(i+1)*k)}</title></rect>`});
+ o+=`<line x1="${g}" x2="${W-g}" y1="${H-b}" y2="${H-b}" stroke="var(--doux)"/>`;const q=Math.ceil(n/(W<500?3:8));for(let i=0;i<=n;i+=q)o+=`<text x="${X(lo+i*k)}" y="${H-8}" text-anchor="${i?i===n?'end':'middle':'start'}">${usd(lo+i*k)}</text>`;
+ M.forEach(([v,y],i)=>{const x=X(y),yy=14+i*18,r=x>W*.6;o+=`<line x1="${x}" x2="${x}" y1="${yy-8}" y2="${H-b}" stroke="var(--${v})" stroke-width="3"/><text x="${x+(r?-7:7)}" y="${yy+4}" text-anchor="${r?'end':'start'}" style="fill:var(--ink)">${v}. ${usd(y)}</text>`});s.innerHTML=o};
+const lignes=(id,l)=>{const t=$(id),h=[...t.tHead.rows[0].cells].map(c=>c.textContent);t.tBodies[0].innerHTML=l.map(r=>'<tr>'+r.map((c,i)=>`<td data-l="${esc(h[i])}">${c}</td>`).join('')+'</tr>').join('')};
+const mediane=l=>l.length?[...l].sort((a,b)=>a-b)[l.length>>1]:0;
+const tables=()=>{const F=R.F[frais];document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===frais));
+ lignes('versions',V.map(v=>{const x=F[v],nom=`<b>${cle(v)}${v}. ${NOM[v]}</b>`;if('DE'.includes(v)&&!R.fini)return [nom,'en attente','–','en attente','–','–','–'];
+  return [nom,usd(x.gain,2),cout(R.C[v]),`<b>${usd(x.apres,2)}</b>`,nf(x.creux,1)+' %',x.ordres,nf(x.frais,0)+' $']}));
+ lignes('niveaux',B.niveaux.map((n,k)=>{const es=R.tous.filter(e=>e.niveau===k),ok=es.filter(e=>e.reponse),nb=a=>ok.filter(e=>e.reponse.action===a).length,E=R.eE.filter(e=>e.niveau===k);
+  const ef=F.etages&&F.etages[k]-(k?F.etages[k-1]:F.B.gain)-E.reduce((s,e)=>s+e.cout,0);
+  return [`<b>${n.nom}</b>${k<3?' (effort normal)':''}`,`${appels(k)} / ${n.max_appels}`,cout(es.reduce((s,e)=>s+e.cout,0)),k===3?'impossible':ok.length?nf(100*nb('escalader')/ok.length)+' %':'–',nb('acheter'),nb('vendre'),nb('attendre'),es.length-ok.length,es.length?nf(mediane(es.map(e=>e.latence)),1)+' s':'–',!R.fini?'en attente':E.length?`<b>${usd(ef,2)}</b>`:'jamais appelé']}))};
+let nb=12;const MOT={acheter:'acheter',vendre:'vendre',attendre:'attendre',escalader:'demander de l’aide'};
+const journal=()=>{const v=$('j-version').value,p=$('j-produit').value,t=$('j-type').value;
+ const l=Object.entries(R.J[v]).map(([h,d])=>({...B.moments[h],...d,fin:Moteur.resultat(d.etapes)})).sort((a,b)=>a.t-b.t).filter(j=>(!p||j.produit===p)&&(!t||(t==='esc'?j.etapes.some(e=>e.reponse?.action==='escalader'):t==='ordre'?j.fin[0]!=='attendre':j.etapes.some(e=>!e.reponse))));
+ $('j-nb').textContent=l.length?`${l.length} décision${l.length>1?'s':''}. Heures UTC.`:'Aucune décision à afficher pour l\'instant.';
+ $('journal').innerHTML=l.slice(0,nb).map(j=>`<article><div><b>${esc(j.produit)}</b>, ${date(j.t)}<small>Le bot voulait ${j.bot}. Confiance ${j.conf_bot}/100 (contradiction −${j.pourquoi.contradiction}, agitation −${j.pourquoi.agitation}, enjeu −${j.pourquoi.enjeu}). Position : ${j.position} % du compte.</small></div><div><ol>${j.etapes.map(e=>`<li><b>${B.niveaux[e.niveau].nom}</b> : ${e.reponse?`${MOT[e.reponse.action]}${e.reponse.taille_pct?` ${e.reponse.taille_pct} %`:''}, confiance ${e.reponse.confiance}. ${esc(e.reponse.raison)}`:esc(e.erreur)}</li>`).join('')}</ol><small>Décision retenue : ${MOT[j.fin[0]]}${j.fin[0]==='attendre'?'':` ${Math.round(100*j.fin[1])} %`}, après ${nf(j.fin[2],1)} s</small></div></article>`).join('');$('j-plus').hidden=l.length<=nb};
+for(const i of ['j-version','j-produit','j-type'])$(i).onchange=()=>{nb=12;journal()};$('j-plus').onclick=()=>{nb+=24;journal()};
+const afficher=()=>{textes();tables();courbe();hasard();cache();journal();
+ $('chiffres').innerHTML=[[nf(B.decisions),'décisions du bot'],[nf(R.nb),`hésitations, soit ${nf(100*R.nb/B.decisions,2)} %`],[[0,1,2,3].map(appels).join(' / '),'questions à Haiku / Sonnet / Opus / Opus haut'],[cout(depense()),'équivalent API estimé, sur 5 $ permis']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+ const q=Math.round(100*R.faits/R.nb);$('jauge').firstElementChild.style.width=q+'%';$('jauge').setAttribute('aria-valuenow',q);boutons()};
+$('essai').onclick=()=>lancer(5,['D']);$('lot').onclick=()=>lancer(25);$('stop').onclick=()=>{arret=true;$('stop').hidden=true};
+$('frais').onclick=e=>{const f=e.target.dataset.f;if(f&&R){frais=f;tables();courbe();hasard();cache()}};
+
+(async()=>{try{[B,L]=await Promise.all(['base.json','marche.json'].map(async f=>{const r=await fetch(f);if(!r.ok)throw Error(f+' introuvable');return r.json()}))}
+ catch(e){$('verdict').innerHTML='<p>Les prix ne se chargent pas. Recharge la page.</p>';return}
+ $('periode').textContent=`Du ${date(B.calibrage.coupure,false)} au ${date(B.calibrage.fin,false)}, les 40 % de la période jamais utilisés pour régler le bot. Départ : ${nf(B.capital)} $ fictifs, 10 000 $ sur chacun des quatre produits.`;
+ $('legende').innerHTML=V.map(v=>`<span>${cle(v)}${v}. ${NOM[v]}</span>`).join('');
+ $('frais').innerHTML+=Object.keys(B.frais).map(f=>`<button data-f="${f}">${nf(f*100,2)} %</button>`).join('');
+ [...new Set(B.moments.map(m=>m.produit))].forEach(p=>$('j-produit').add(new Option(p,p)));
+ calculer();const ro=new ResizeObserver(()=>{courbe();hasard()});ro.observe($('courbe'));
+ $('etat').textContent='Connexion à Claude et aux réponses déjà gardées…';
+ const use=n=>window.claude?window.claude.use(n).catch(()=>null):null;const [s,d]=await Promise.all([use('sample'),use('db')]);
+ if(!s||!d){$('etat').textContent="Cette vue ne permet pas d'interroger Claude. Ouvre la page dans claude.ai, connecté à ton compte.";return}
+ try{const snap=await d.collection('reponses').limit(1000).get();if(snap.metadata?.fromCache)throw 0;for(const x of snap.docs){const r=x.data();memoire.set(r.cle,r)}}
+ catch{$('etat').textContent="Les réponses gardées ne se chargent pas. Recharge la page avant de continuer, pour ne rien demander deux fois.";return}
+ sample=s;db=d;calculer();$('etat').textContent=R.fini?'Test terminé.':R.faits?'Prêt à reprendre.':'Prêt. Commence par 5 questions pour vérifier que tout marche.'})();
+}</script></body></html>
