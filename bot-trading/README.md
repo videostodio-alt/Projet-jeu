@@ -51,6 +51,7 @@ En version 1, l'IA était consultée à des moments où le bot ne voulait rien f
 ## Expérience : et si le bot voyait l'avenir ?
 `python3 oracle.py` calcule le gain maximum d'un bot qui triche et connaît les 6 prochaines bougies.
 C'est un plafond théorique, impossible à atteindre en vrai.
+`python3 graphique.py` compare le voyant, un investisseur chanceux et les autres techniques (page `page_voyant/`).
 
 ## Simplifications à connaître
 - Période commune aux quatre produits, pour que la comparaison porte sur les mêmes jours.

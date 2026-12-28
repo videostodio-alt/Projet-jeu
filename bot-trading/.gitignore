@@ -10,3 +10,4 @@ page/base.json
 page_v2/
 page_direct/direct.json
 page_direct/moteur.js
+page_voyant/courbes.json

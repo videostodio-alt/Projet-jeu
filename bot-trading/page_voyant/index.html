@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le voyant contre les autres</title>
+<meta name="claude:search" content="Graphiques en français qui comparent un bot voyant, un investisseur chanceux, un bot, une IA, le hasard et acheter puis garder, avec 40 000 dollars fictifs. On survole les courbes pour lire les montants et on change l'échelle. Page blanche et bleue, style bulletin scientifique. Backtest, comparaison de stratégies.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#eef0f4);--doux:light-dark(#555b66,#a9b0bc);--trait:light-dark(#d9dce1,#2c323b);--champ:light-dark(#0b4f8a,#0c3a63);--fond2:light-dark(#f3f5f7,#171c23);
+--A:light-dark(#6b7078,#9aa1ab);--B:light-dark(#2a78d6,#3987e5);--C:light-dark(#b37a00,#d6a400);--D:light-dark(#12855c,#199e70);--E:light-dark(#c1121f,#e5484d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+header{background:var(--champ);color:#fff}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:0 0 16px;font-weight:600;max-width:22em;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 10px;font-weight:600}
+p{max-width:68ch;margin:0 0 14px}.note{color:var(--doux);font-size:15px}
+header p{font-size:18px}.alerte{background:#ffd34d;color:#10131a;padding:10px max(5vw,16px);font-weight:600}
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;margin-top:26px}
+.chiffres div{border-top:1px solid #ffffff66;padding-top:8px;font-size:15px}.chiffres b{display:block;font-size:30px;line-height:1.2;font-weight:600}
+.fort{background:var(--champ);color:#fff;border-color:var(--champ)}button:disabled{opacity:.45;cursor:default}.jauge{height:12px;border-radius:6px;background:var(--trait);overflow:hidden;margin:6px 0 12px}.jauge i{display:block;height:100%;width:0;background:var(--E)}
+.gris{background:var(--fond2)}
+.barre{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}legend{float:left;margin-right:8px;color:var(--doux);font-size:15px}
+button,select{font:16px Literata,Georgia,serif;min-height:44px;padding:6px 14px;border:1px solid var(--trait);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,svg:focus-visible{outline:3px solid var(--B);outline-offset:2px}
+.cle{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:7px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;margin:8px 0}
+.boite{position:relative}svg{display:block;width:100%;height:400px;touch-action:pan-y}svg text{fill:var(--doux);font:13px Literata,Georgia,serif}
+.bulle{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--trait);border-radius:4px;padding:8px 10px;font-size:14px;line-height:1.5;box-shadow:0 2px 10px #0003;display:none;white-space:nowrap}
+.bulle span{float:right;margin-left:18px;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--trait)}th{font-size:14px;color:var(--doux);font-weight:400;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left;padding-left:0}td b{font-weight:600}
+.jeu{display:grid;gap:0}.jeu article{border-top:1px solid var(--trait);padding:14px 0;display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:6px 28px}
+.jeu ol{margin:0;padding:0;list-style:none}.jeu li{margin-bottom:6px}.jeu small{color:var(--doux);font-size:14px;display:block}
+@media(max-width:600px){.jeu article{grid-template-columns:minmax(0,1fr)}svg{height:320px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--trait)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--doux)}.stack td:first-child::before{content:none}}
+@media(max-width:900px){.chiffres{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:root{--V:light-dark(#6a4ce2,#9887ef);--L:light-dark(#12855c,#199e70)}
+.haut{height:440px}.barres{display:grid;gap:14px;margin:18px 0}.barres div{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:4px 16px;align-items:center}
+.barres i{display:block;height:22px;border-radius:0 4px 4px 0;min-width:2px}.barres span{display:flex;align-items:center;gap:8px;white-space:nowrap}
+@media(max-width:600px){.barres div{grid-template-columns:minmax(0,1fr)}.haut{height:380px}}
+</style></head><body>
+<header class="band"><div class="in"><h1>Le voyant transforme 40 000 $ en 970 000 $. La chance parfaite en fait 48 000.</h1>
+<p>Du 4 au 28 décembre, argent fictif, 0,05 % de frais par ordre. Le voyant triche : il connaît les 6 prochaines bougies, soit 30 minutes. Personne ne peut faire ça en vrai.</p></div></header>
+<section class="band"><div class="in"><h2>Tout le monde sur le même graphique</h2>
+<p id="aide"></p><div class="barre"><fieldset id="echelle"><legend>Échelle</legend><button data-e="log" aria-pressed="true">Multiplicative</button><button data-e="lin" aria-pressed="false">Normale</button></fieldset></div>
+<div class="legende" id="legende"></div><div class="boite"><svg id="g1" class="haut" role="img" tabindex="0" aria-label="Valeur du compte pour les six techniques"></svg><div class="bulle"></div></div></div></section>
+<section class="band gris"><div class="in"><h2>Le même, sans le voyant</h2><p>Ici, on voit enfin les autres. L'investisseur chanceux fait un seul achat et une seule vente par produit, pile aux meilleurs moments. Le bot seul et le bot avec IA se suivent de si près que leurs courbes se superposent : l'IA est en pointillés.</p>
+<div class="boite"><svg id="g2" class="haut" role="img" tabindex="0" aria-label="Valeur du compte pour les techniques sans voyant"></svg><div class="bulle"></div></div></div></section>
+<section class="band"><div class="in"><h2>Gain final</h2><div class="scroll"><table class="stack" id="table"><thead><tr><th>Technique<th>Argent final<th>Gain<th>En %<th>Ordres passés</tr></thead><tbody></tbody></table></div>
+<p class="note">Coût de l'IA non déduit : environ 0,06 $ estimé. « Bot + hasard » est un tirage du milieu parmi 200.</p></div></section>
+<section class="band gris"><div class="in"><h2>Les coups parfaits du chanceux</h2><div class="barres" id="coups"></div>
+<p class="note">Gain de chaque aller-retour, frais compris. Heures UTC.</p></div></section>
+<section class="band"><div class="in"><h2>Ce qu'il faut en retenir</h2>
+<p>Le chanceux gagne une fois, sur un gros mouvement. Le voyant gagne environ 0,39 % net par aller-retour sur le Bitcoin, mais 1 000 fois de suite, et chaque gain grossit le suivant.</p>
+<p>Le chanceux est lui aussi impossible à imiter : on ne connaît les meilleurs moments qu'après coup. Les techniques sans triche finissent toutes entre 40 294 $ et 41 576 $, et le hasard fait mieux que le bot et l'IA. Aucune n'a montré un vrai talent sur ces 24 jours.</p>
+<p>Le calcul du voyant suppose aussi qu'on achète toujours au prix affiché. Avec des centaines de milliers de dollars, ses propres ordres feraient bouger le prix.</p></div></section>
+<script>{
+const $=i=>document.getElementById(i),nf=(x,d=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d}),usd=x=>nf(x)+'\u00a0$',court=x=>x>=1e6?nf(x/1e6)+'\u00a0M$':usd(x);
+const date=(t,h=true)=>new Date(t*1000).toLocaleString('fr-FR',{day:'numeric',month:'short',...(h?{hour:'2-digit',minute:'2-digit'}:{}),timeZone:'UTC'});
+const cle=v=>`<i class="cle" style="background:var(--${v})"></i>`;let D,ech='log';const etats={};
+const pas=(a,b,n)=>{const r=(b-a)/n,p=10**Math.floor(Math.log10(r));return [1,2,2.5,5,10].map(k=>k*p).find(k=>k>=r)};
+const tracer=(id,S,log)=>{const s=$(id),W=s.clientWidth,H=s.clientHeight,petit=W<560,g=petit?72:84,d=petit?16:190,h=14,b=30,T=D.temps,tous=S.flatMap(x=>x.valeurs);let lo=Math.min(...tous),hi=Math.max(...tous),R=[];
+ if(log){lo=Math.min(lo,35000);R=[40000,100000,200000,500000,1000000].filter(v=>v<=hi*1.1);hi=Math.max(hi,R.at(-1))}else{const k=pas(lo,hi,5);lo=Math.floor(lo/k)*k;hi=Math.ceil(hi/k)*k;for(let v=lo;v<=hi+1;v+=k)R.push(v)}
+ const f=log?Math.log:x=>x,X=i=>g+i/(T.length-1)*(W-g-d),Y=v=>h+(f(hi)-f(v))/(f(hi)-f(lo))*(H-h-b);let o='';
+ for(const v of R)o+=`<line x1="${g}" x2="${W-d}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--${v===40000?'doux':'trait'})"/><text x="${g-8}" y="${Y(v)+4}" text-anchor="end">${court(v)}</text>`;
+ const nj=petit?8:4;for(let t=Math.ceil(T[0]/86400)*86400;t<T.at(-1);t+=86400*nj){const x=X((t-T[0])/3600);if(x<W-d-20)o+=`<text x="${x}" y="${H-8}" text-anchor="middle">${date(t,false)}</text>`}
+ for(const x of S)o+=`<path fill="none" stroke="var(--${x.cle})" stroke-width="${x.cle==='V'||x.cle==='L'?2.5:2}" stroke-linejoin="round"${x.cle==='E'?' stroke-dasharray="7 6"':''} d="M${x.valeurs.map((v,i)=>X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('L')}"/>`;
+ if(!petit){let noms=S.map(x=>[x.nom,Y(x.valeurs.at(-1))]);if(S.length===6)noms=[...noms.slice(0,2),['Les quatre autres',Y(40700)]];noms.sort((a,b)=>a[1]-b[1]);noms.forEach((n,i)=>{if(i&&n[1]<noms[i-1][1]+17)n[1]=noms[i-1][1]+17});const trop=Math.max(0,noms.at(-1)[1]-(H-b-2));for(const [n,y] of noms)o+=`<text x="${W-d+10}" y="${y+4-trop}" style="fill:var(--ink);font-size:14px">${n}</text>`}
+ s.innerHTML=o+`<line class="fil" y1="${h}" y2="${H-b}" stroke="var(--ink)" visibility="hidden"/>`;etats[id]={S,X,W,g,d,i:T.length-1}};
+const montre=(id,i)=>{const {S,X,W}=etats[id],s=$(id),b=s.nextElementSibling,f=s.querySelector('.fil');i=Math.max(0,Math.min(D.temps.length-1,i));etats[id].i=i;const x=X(i);f.setAttribute('x1',x);f.setAttribute('x2',x);f.setAttribute('visibility','visible');
+ b.innerHTML=date(D.temps[i])+'<br>'+S.map(z=>`${cle(z.cle)}${z.nom} <span>${usd(z.valeurs[i])}</span>`).join('<br>');b.style.display='block';b.style.left=Math.min(Math.max(0,x+(x>W/2?-b.offsetWidth-12:12)),W-b.offsetWidth)+'px';b.style.top='16px'};
+for(const id of ['g1','g2']){const s=$(id);s.onpointermove=s.onpointerdown=e=>{const z=etats[id];if(z)montre(id,Math.round((e.clientX-s.getBoundingClientRect().left-z.g)/(z.W-z.g-z.d)*(D.temps.length-1)))};
+ s.onpointerleave=s.onblur=()=>{s.nextElementSibling.style.display='none';s.querySelector('.fil')?.setAttribute('visibility','hidden')};s.onkeydown=e=>{const k={ArrowLeft:-6,ArrowRight:6}[e.key];if(k&&etats[id]){e.preventDefault();montre(id,etats[id].i+k)}}}
+const tout=()=>{tracer('g1',D.series,ech==='log');tracer('g2',D.series.slice(1),false);$('aide').textContent=ech==='log'?"Sur cette échelle, la même hauteur veut dire la même multiplication : passer de 40 000 à 100 000 $ prend autant de place que de 400 000 à 1 million.":"Sur l'échelle normale, le voyant écrase tout : les autres semblent collés à zéro.";
+ document.querySelectorAll('[data-e]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e===ech))};
+$('echelle').onclick=e=>{if(e.target.dataset.e&&D){ech=e.target.dataset.e;tout()}};
+fetch('courbes.json').then(r=>r.json()).then(j=>{D=j;$('legende').innerHTML=D.series.map(s=>`<span>${cle(s.cle)}${s.nom}</span>`).join('');
+ const h=[...$('table').tHead.rows[0].cells].map(c=>c.textContent);$('table').tBodies[0].innerHTML=[...D.series].sort((a,b)=>b.gain-a.gain).map(s=>'<tr>'+[`<b>${cle(s.cle)}${s.nom}</b>`,usd(40000+s.gain),`<b>+${usd(s.gain)}</b>`,'+'+nf(s.gain/400,s.gain>1e5?0:1)+'\u00a0%',nf(s.ordres)].map((c,i)=>`<td data-l="${h[i]}">${c}</td>`).join('')+'</tr>').join('');
+ const N={'BTC-USD':'Bitcoin','ETH-USD':'Ether',SPY:'SPY',NVDA:'Nvidia'};$('coups').innerHTML=D.chanceux.map(c=>`<div><p style="margin:0"><b>${N[c.produit]}</b><small class="note" style="display:block">${date(c.achat)} → ${date(c.vente)}</small></p><span><i style="width:${c.gain/30*80}%;background:var(--L)"></i>+${nf(c.gain,1)}\u00a0%</span></div>`).join('');
+ tout();const ro=new ResizeObserver(tout);ro.observe($('g1'))}).catch(()=>{$('aide').textContent='Les courbes ne se chargent pas. Recharge la page.'});
+}</script></body></html>
