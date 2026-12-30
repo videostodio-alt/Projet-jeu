@@ -96,28 +96,42 @@ crash(33); theme(22, [[81, 2], [83, 1], [84, 1], [83, 2], [79, 2], [81, 2], [77,
 crash(39, .35); bassline(26, 43 - 12); for (let i = 0; i < 16; i++) (i < 8 ? claire : (t, v) => tom(t, 230 - i * 9, v))(39 + i * TEMPS / 4, .15 + i * .03);
 const air = require('../partition.js').AIR;
 air.forEach(([t, m, d]) => { d >= TEMPS * 1.5 ? tremolo(t, m, d, .3) : guitare(t, m, d * 1.1, .5); guitare(t, m - 12, d, .25); });
-[[36, [60, 64, 67]], [43, [59, 62, 67]], [43, [59, 62, 67]], [36, [60, 64, 67]], [36, [60, 64, 67]], [41, [60, 65, 69]], [43, [60, 64, 67]], [36, [60, 64, 67]]].forEach(([r, a], i) => {
+[[36, [60, 64, 67]], [43, [59, 62, 67]], [43, [59, 62, 67]], [36, [60, 64, 67]]].forEach(([r, a], i) => {
   const m = 27 + i; bassline(m, r > 40 ? r - 12 : r); batterie(m, { fin: i % 4 === 3 }); if (i % 4 === 0) crash(m * MES);
   [1, 1.5, 3].forEach(b => orgue(m * MES + b * TEMPS, a, .15, .05)); });
-// Coda (52,5 s) et accord final (55,5 s)
-crash(52.5, .4); theme(35, [[84, 1], [83, 1], [81, 1], [79, 1], [77, 2], [79, 2]]);
-[36, 41].forEach((r, i) => { bassline(35 + i, r > 40 ? r - 12 : r); batterie(35 + i, { fin: i === 1 }); });
-crash(55.5, .45); caisse(55.5, 1); bas(55.5, 36, 3, .6); [48, 55, 60, 64, 67, 72, 76].forEach((m, i) => guitare(55.5 + i * .018, m, 3.6, .2, { garde: .9992 }));
-guitare(56.6, 84, 1.8, .3, { glisse: 24, rev: 1 });
+// 46,5 s : reprise... coupée net par la sardine à 47,25 s (la bande qui s'arrête)
+crash(46.5); caisse(46.5); claire(46.875); bas(46.5, 36, .7, .5);
+caisse(47.25, 1); tom(47.25, 70, .9); guitare(47.27, 72, .7, .5, { glisse: 34, rev: 0 });
+onde(47.95, .1, .1, (s, p) => Math.sin(2 * Math.PI * 660 * s) * (1 - p)); onde(48.3, .1, .1, (s, p) => Math.sin(2 * Math.PI * 550 * s) * (1 - p));
+onde(48.75, .7, .55, (s, p) => { const ph = 2 * Math.PI * (92 * s - 28 * s * s) + 1.6 * Math.sin(2 * Math.PI * 27 * s); let x = 0; for (let h = 1; h < 9; h++) x += Math.sin(ph * h) / h; return x * Math.sin(Math.PI * p) ** .6 * (.7 + .3 * Math.sin(2 * Math.PI * 21 * s)); }, .5);   // le rot
+for (let i = 0; i < 12; i++) claire(49.5 + i * TEMPS / 6, .06 + i * .035);                      // la mèche
+// 50,25 s : décollage
+caisse(50.25, 1); crash(50.25, .5); bruit(50.25, 3.9, .5, 250, 2600, p => Math.min(1, p * 9) * (1 - p) ** .6, .3);
+for (let i = 0; i < 16; i++) { guitare(50.25 + i * TEMPS / 4, 57 + i, .12, .4); guitare(50.25 + i * TEMPS / 4, 64 + i, .12, .25); } for (let i = 0; i < 8; i++) (i % 2 ? claire : caisse)(50.25 + i * TEMPS / 2, .7);
+// 51,75 s : l'espace, l'air au thérémine
+{ let t = 51.75, f0 = hz(79); [[79, .5], [79, .5], [91, 1], [88, 1], [84, 1], [84, 1], [83, 1], [81, 2]].forEach(([m, d]) => { const D = d * 2.25 / 8, f1 = hz(m), a = f0; let ph = 0;
+  onde(t, D, .2, (s, p) => { ph += 2 * Math.PI * (a + (f1 - a) * Math.min(1, s * 14)) * (1 + .018 * Math.sin(38 * s)) / FE; return (Math.sin(ph) + .25 * Math.sin(2 * ph)) * Math.min(1, s * 150, (D - s) * 150); }, 1); f0 = f1; t += D; });
+  for (let i = 0; i < 12; i++) bas(51.75 + i * TEMPS / 2, i % 2 ? 48 : 36, .16, .5); for (let i = 0; i < 6; i++) caisse(51.75 + i * TEMPS, .6); }
+// 54 s : pétage de plombs, l'air deux fois trop vite, et un demi-ton plus haut la deuxième fois
+crash(54, .5); for (const k of [0, 1]) { let t = 54 + k * 1.125; for (const [m, d] of [[77, .5], [77, .5], [76, 1], [72, 1], [74, 2], [72, 1]]) { for (const o of [0, 12, 7]) guitare(t, m + k + o, d * .19, o === 7 ? .12 : .34); t += d * .1875; } }
+for (let i = 0; i < 12; i++) { caisse(54 + i * TEMPS / 2, .7); claire(54 + (i + .5) * TEMPS / 2, .45); bas(54 + i * TEMPS / 2, 36 + (i > 5) + (i % 2) * 12, .17, .5); if (i % 2 === 0) orgue(54 + i * TEMPS / 2, [60, 66, 72].map(m => m + i), .12, .04); }
+// 56,25 s : retour au bar, l'air de rien... puis ta-daam
+caisse(56.25, 1); ping(56.25, 1760, .2, 5); [60, 64, 67].forEach((m, i) => guitare(56.3 + i * .05, m, 2, .16));
+[[57.75, [55, 59, 62, 67]], [58.125, [55, 59, 65, 71]], [58.5, [48, 60, 64, 67, 72]]].forEach(([t, a], j) => { a.forEach((m, i) => guitare(t + i * .012, m, j > 1 ? 1.5 : .3, .24)); caisse(t, .8); if (j > 1) { crash(t, .35); bas(t, 36, 1.4, .6); } });
 
 // --- Bruitages ------------------------------------------------------------
 const cloche = (p) => Math.sin(Math.PI * p);
-for (const [t, d, v] of [[0, 3.4, .5], [2.6, 3.4, .5], [55.5, 2.6, .35], [57.3, 2.7, .45]]) bruit(t, d, v, 350, 900, p => cloche(p) ** 2, .1);   // vagues
+for (const [t, d, v] of [[0, 3.4, .5], [2.6, 3.4, .5], [47.4, 2.4, .3]]) bruit(t, d, v, 350, 900, p => cloche(p) ** 2, .1);   // vagues
 function cigales(t, d, v) { bruit(t, d, v, 5600, 5600, (p, s) => Math.min(1, s * 2, (d - s) * 2) * (.35 + .65 * (Math.sin(2 * Math.PI * 22 * s) > 0)) * (.6 + .4 * Math.sin(2 * Math.PI * 1.3 * s)), .05); }
-cigales(0, 6, .11); cigales(27, 2.2, .1); cigales(29.7, 3, .05); cigales(56, 4, .1);
-for (const t of [1.2, 1.7, 3.6, 57.6]) onde(t, .4, .06, (s, p) => { const ph = 2 * Math.PI * (1500 * s - 700 * s * s); return (Math.sin(ph) + .5 * Math.sin(2 * ph)) * cloche(p); }, .8);   // gabians
-for (const c of [6, 18, 27, 33, 39, 52.5]) bruit(c - .55, 1.1, .5, 500, 3200, p => cloche(p) ** 2, .2);           // rideau de vague
+cigales(0, 6, .11); cigales(27, 2.2, .1); cigales(29.7, 3, .05); cigales(47.7, .9, .13); cigales(56.4, 3.6, .1);
+for (const t of [1.2, 1.7, 3.6, 48.1]) onde(t, .4, .06, (s, p) => { const ph = 2 * Math.PI * (1500 * s - 700 * s * s); return (Math.sin(ph) + .5 * Math.sin(2 * ph)) * cloche(p); }, .8);   // gabians
+for (const c of [6, 18, 27, 33, 39]) bruit(c - .55, 1.1, .5, 500, 3200, p => cloche(p) ** 2, .2);           // rideau de vague
 bruit(18.5, 1.6, .22, 900, 1500, p => cloche(p) ** .5, .1);
 for (let i = 0; i < 5; i++) { bruit(20.25 + i * .75, .6, .28, 700, 1700, p => cloche(p) ** .5, .1); ping(20.25 + i * .75, 880 * 2 ** ([0, 2, 4, 7, 9][i] / 12), .1, 7); }
 for (const [t, f] of [[24, 2300], [24.375, 2700], [24.75, 2500]]) { ping(t, f, .12, 14); bruit(t, .4, .3, 1200, 500, dec(8)); }
 bruit(34.1, 1.6, .3, 600, 3500, p => p * (1 - p) * 4, .4); bruit(37.8, 1.2, .8, 900, 300, dec(4), .3); caisse(37.8, 1);
 for (const [t] of require('../partition.js').FEUX) { onde(t, .5, .5, s => Math.sin(2 * Math.PI * (60 * s + 3 * (1 - Math.exp(-s * 20)))) * Math.exp(-s * 8), .5); bruit(t + .05, .9, .1, 5000, 3000, (p, s) => Math.exp(-s * 4) * (alea() > .4 ? 1.6 : .2), .4); }
-ping(57, 2093, .2, 4); ping(57.02, 2640, .15, 4);
+ping(57, 2093, .15, 4); bruit(46.2, 1, .5, 200, 700, p => p, .2); bruit(47.5, .8, .5, 900, 300, dec(5), .3);
 
 // --- Réverbe à ressort (peignes + passe-tout) et mixage ----------------------
 function peigne(x, d, g2) { const y = nouv(); let l = 0; for (let i = 0; i < N; i++) { const r = i >= d ? y[i - d] : 0; l += (r - l) * .55; y[i] = x[i] + l * g2; } return y; }

@@ -1,5 +1,6 @@
 // Le scénario : une fonction par scène, puis dessiner(ctx, t) choisit la bonne. t va de 0 à 60 s.
-const COUPES = [0, 6, 18, 27, 33, 39, 52.5];
+const COUPES = [0, 6, 18, 27, 33, 39, 47.25, 50.25, 51.75, 54, 56.25];
+const RIDEAUX = [6, 18, 27, 33, 39];              // ensuite, ça part en vrille : coupes franches
 
 // 0-6 s : lever de soleil sur le Vieux-Port
 function scMarseille(t) {
@@ -129,19 +130,21 @@ function decorFinal(t) {
   fond('#2b1c5e', '#ff6f59', 0, 760); for (let i = 0; i < 60; i++) rond(hasard(i) * L, hasard(i * 3) * 360, 1.5 + 2 * hasard(i * 7) * (1 + Math.sin(t * 4 + i)), 'rgba(255,248,231,.8)');
   soleil(960, 610, 300, t, { rayons: '#ff9a5c', lattes: true, a: .28 }); collines(760, t, '#7a3a72', '#4d2560', true, 0);
 }
-// 39-52,5 s : le gâteau et la chanson
+// 39-47,25 s : le gâteau et la chanson... jusqu'au CROC
 function scGateau(t) {
   const T = t + 39; decorFinal(t); for (const [a, x, y, k] of FEUX) feu(T - a, x, y, [C.pastis, C.lagon, C.rose][k]);
   mer(750, t, ['#c9446a', '#7b3a8c', '#3a3a99'], 10, 40); reflets(960, 772, 520, 260, t, 'rgba(255,210,63,.65)');
+  const gob = prog(t, 7.1, 7.85), gx = 960, gz = mix(1500, 690, sortie(gob)) , croc = doux(prog(t, 7.95, 8.2));
   const e = elast(prog(t, .2, 1.4)), z = 1 + .16 * doux(prog(t, 7.5, 13)), b = Math.sin(t * 2.1);
   c.save(); c.translate(960, 600); c.scale(z, z); c.translate(-960, -600);
-  const gy = mix(1500, 850, e) + b * 14, r = b * .025; gateau(960, gy, .92, r, t, prog(t, 1.5, 4.5));
+  const gy = mix(1500, 850, e) + b * 14, r = b * .025; if (gob > 0) gueule(gx, gz + 40, 1.75, 1 - croc, t, false); gateau(960, gy, .92, r, t, prog(t, 1.5, 4.5));
   // Thomas danse au sommet, au milieu des bougies
   thomas(960 + r * 390, gy - 372 - pulse(t) * 16, r + Math.sin(t * TAU / 1.5) * .07, .72, t, { flex: .35 + .3 * pulse(t), bras: 1, verreMain: true, plancheOn: false });
   const saut = (x, d, s) => { const p = ((t + d) % 3) / 1.4; if (p < 1) sardine(x + (p - .5) * 330 * s, 850 - Math.sin(p * Math.PI) * 330, .3, t, (p - .5) * 1.7 * s); }; saut(330, 0, 1); 
   c.save(); c.translate(L, 0); c.scale(-1, 1); saut(330, 1.5, 1); c.restore();
   cigale(400, 800 - pulse(t) * 26, 1.05, t, -.15 + Math.sin(t * 8.4) * .12); cigale(1520, 800 - pulse(t + .19) * 26, 1.05, t, .15 - Math.sin(t * 8.4) * .12); 
   planchette(400, 880, t); planchette(1520, 880, t + 1); c.restore();
+  if (gob > 0) { gueule(gx, gz + 40, 1.75, 1 - croc, t, true); gerbe(700, 960, t - 7.1, 30, 1200, C.ecume, 3); gerbe(1220, 960, t - 7.1, 30, 1200, C.ecume, 9); }
   mer(925, t, ['rgba(43,28,94,.93)', '#1d1450'], 14, 70);
   // karaoké
   const l = PAROLES.findIndex((p, i) => T < (PAROLES[i + 1] ? PAROLES[i + 1][0].t - .1 : 60)); if (T > 39.7 && l >= 0) { c.font = '92px "Lilita One"'; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round'; const w = PAROLES[l].reduce((s, p) => s + c.measureText(p.s).width, 0); let x = 960 - w / 2;
@@ -149,30 +152,88 @@ function scGateau(t) {
 }
 function planchette(x, y, t) { dans(x, y + Math.sin(t * 2.4) * 8, Math.sin(t * 2) * .05, 1, () => planche(250)); }
 
-// 52,5-60 s : l'affiche finale
-function scAffiche(t) {
-  const T = t + 52.5; decorFinal(t + 13.5); for (const [a, x, y, k] of FEUX) feu(T - a, x, y, [C.pastis, C.lagon, C.rose][k]);
-  mer(770, t, ['#c9446a', '#7b3a8c', '#3a3a99', '#1d1450'], 14, 40); reflets(960, 795, 520, 250, t, 'rgba(255,210,63,.65)');
-  const s = 1 + pulse(t) * .012 * (t < 3 ? 1 : 0); c.save(); c.translate(960, 430); c.scale(s, s); c.translate(-960, -430);
-  lettrage('Joyeux anniversaire', 960, 260, 190, { dt: t - .1, t, onde: 7, col: C.ecume, contour: null, max: 1500, prof: .08 });
-  lettrage('THOMAS', 960, 560, 340, { dt: t - .7, t, onde: 9, max: 1500, rot: -.025, pas: .07 }); c.restore();
-  const v = Math.sin(t * 2) * 10; thomas(250 + Math.sin(t * .8) * 30, 925 + v, Math.sin(t * 1.6) * .1, .92, t, { flex: .5 + .2 * Math.sin(t * 4), bras: .85, verreMain: true }); 
-  if (t > .9) { const k = elast(prog(t, .9, 1.7)); sardine(1610, 875 - v, .5 * k, t, -.15 + Math.sin(t * 2) * .06); }
-  mer(905, t, ['rgba(39,120,200,.92)', C.bleu, C.nuit], 16, 60);
-  etiquette('51 ans, et toujours sur la vague', 960, 700, t - 1.9, { taille: 64, fondCol: C.pastis, rot: -.02 });
-  // les deux verres trinquent à 57 s
-  const k = sortie(prog(t, 3.3, 4.3)), choc = doux(prog(t, 4.2, 4.5)), re = Math.exp(-Math.max(0, t - 4.5) * 5) * Math.sin(Math.max(0, t - 4.5) * 26) * .1;
-  if (k > 0) { const e = mix(150, 62, choc); verre(960 - e, mix(1250, 880, k), 2.5, mix(0, .2, choc) + re); verre(960 + e, mix(1250, 880, k), 2.5, mix(0, -.2, choc) - re); gerbe(960, 800, t - 4.5, 22, 620, '#ffe67a', 5); }
-  etiquette('Allez, à la tienne !', 960, 1015, t - 4.6, { taille: 60, rot: 0 });
-  const n = prog(t, 7, 7.5); if (n > 0) { c.fillStyle = `rgba(10,20,50,${n * .85})`; c.fillRect(0, 0, L, H); }
+// 47,25-50,25 s : silence gêné. Elle a mangé le gâteau. Et Thomas.
+function scSilence(t) {
+  decorFinal(t); const recul = doux(prog(t, 0, .35)), retour = elast(prog(t, .45, 1.1)), b = Math.sin(t * 2.4) * 8, rot = t - 1.5, vib = prog(t, 2.25, 3) * 9;
+  mer(750, t, ['#c9446a', '#7b3a8c', '#3a3a99'], 10, 40);
+  cigale(300, 800, 1.05, 0, .12 * Math.sin(t * 3)); cigale(1620, 800, 1.05, 0, -.12 * Math.sin(t * 3)); planchette(300, 880, t); planchette(1620, 880, t + 1);
+  if (recul < 1) { gueule(960, mix(730, 2500, recul), 1.75, 0, t, true); }
+  const rote = rot > 0 && rot < .7, X = 960 + Math.sin(t * 90) * vib, Y = mix(1500, 800, retour) + b, gonfle = 1 + (rote ? .1 * Math.sin(rot * 60) : 0) - .15 * prog(t, 1.5, 1.8);
+  sardineFusee(X, Y, 1.05, rote ? -.1 : 0, t, { ventre: gonfle, meche: prog(t, 2.2, 2.9), pilote: t > 2.25 });
+  if (rote) for (let i = 0; i < 9; i++) { const p = (rot * 1.7 + i / 9) % 1; rond(1430 + p * 380, 770 - p * 190 + Math.sin(i * 4) * 50 * p, 16 + p * 46, 'rgba(255,248,231,.55)'); }
+  if (rot > 0 && t < 2.25) { const p = rot / .75; thomas(mix(1390, 985, p), mix(760, 690, p) - Math.sin(p * Math.PI) * 480, -TAU * p, 1, t, { flex: .9, bras: 1, plancheOn: false }); }   // recraché !
+  mer(925, t, ['rgba(43,28,94,.93)', '#1d1450'], 14, 70);
+  gerbe(960, 940, t, 50, 1300, C.ecume, 40);
+  if (t < 1.45) etiquette('… elle a mangé Thomas.', 960, 190, t - .6, { taille: 70, rot: 0 }); else if (t < 2.2) lettrage('BEUUURP', 500, 400, 230, { dt: t - 1.5, t, onde: 16, col: '#a6d94a', rot: -.08, max: 850 }); else etiquette('51 bougies dans le ventre…', 960, 190, t - 2.2, { taille: 70, fondCol: C.pastis });
 }
 
-const SCENES = [scMarseille, scVague, scPastis, scPetanque, scSardine, scGateau, scAffiche];
+// 50,25-51,75 s : décollage
+function scDecollage(t) {
+  const p = t / 1.5, cam = p * p * 2300, sec = 16 * (1 - p * .5); fond('#2b1c5e', '#2b1c5e');
+  c.save(); c.translate(Math.sin(t * 83) * sec, Math.cos(t * 71) * sec + cam); decorFinal(t); mer(750, t, ['#c9446a', '#7b3a8c', '#3a3a99', '#1d1450'], 20, 90);
+  for (let i = 0; i < 40; i++) { const q = prog(t, 0, .9); rond(960 + (hasard(i) - .5) * 2300 * sortie(q), 940 - hasard(i * 3) * 170, 50 + 90 * hasard(i * 7) * (.4 + q), i % 3 ? C.ecume : C.rose); } c.restore();
+  espace(t, prog(p, .45, 1), 1);
+  sardineFusee(960 + Math.sin(t * 60) * 7, mix(800, 740, doux(p)), mix(1.05, .7, sortie(p)), -1.2 * sortie(prog(t, 0, .5)), t, { meche: 1, feu: mix(.7, 1.5, p) });
+  lettrage('ÇA POUSSE !', 960, 270, 220, { dt: t - .15, t, onde: 18, col: C.corail, pas: .02 });
+}
+// Fond étoilé : a = opacité, v = vitesse des étoiles filantes
+function espace(t, a, v) { if (a <= 0) return; c.save(); c.globalAlpha = a; fond('#0d0830', '#3b1a6e'); for (let i = 0; i < 110; i++) { const pr = .3 + hasard(i * 3), x = hasard(i) * L, y = (hasard(i * 7) * H + t * 900 * pr * v) % (H + 200) - 100; trait([[x, y], [x, y - 90 * pr * v]], 2 + 4 * pr, i % 5 ? C.ecume : C.lagon); } c.restore(); }
+
+// 51,75-54 s : la Canebière a un programme spatial
+function scEspace(t) {
+  espace(t, 1, .5); const p = t / 2.25;
+  boule(330, 900 + p * 90, 400, t, '51', -.25 + t * .12);                                                             // la Terre est une boule
+  c.save(); c.translate(0, 110);
+  rond(1600, 250, 170, '#ffe9a8'); for (const [x, y, r] of [[1540, 200, 32], [1660, 300, 44], [1620, 160, 20], [1520, 310, 18]]) rond(x, y, r, '#eccb7a');
+  trait([[1690, 105], [1690, -20]], 9, '#eee'); poly([[1694, -20], [1840, 12], [1694, 62]], C.lagon); c.font = '44px Shrikhand'; c.fillStyle = C.ecume; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('51', 1735, 18); c.restore();
+  // la Bonne Mère a décollé aussi
+  const by = mix(1350, -500, p * p * .6 + p * .4); dans(1330, by, .1 + Math.sin(t * 9) * .02, 1, () => { [[C.corail, 1], [C.ambre, .7], [C.pastis, .4]].forEach(([col, k]) => poly(lisse([[-140 * k, 40], [-90 * k, 190 * k + 50], [0, (380 + 60 * Math.sin(t * 47)) * k + 40], [90 * k, 190 * k + 50], [140 * k, 40]]), col)); bonneMere(0, 0, 1.15); });
+  const astro = (x, y, r) => { cigale(x, y, 1.1, t, r); c.save(); ovale(x + Math.sin(r) * 34, y - Math.cos(r) * 34, 62, 56, 'rgba(190,240,255,.3)'); c.lineWidth = 7; c.strokeStyle = C.ecume; c.stroke(); c.restore(); };
+  astro(1660 - t * 30, 690 + t * 20, t * 1.6); astro(700 + t * 50, 190, -t * 1.3); pointu(1720 - t * 40, 960, 1, t); 
+  const x = mix(420, 1120, p); sardineFusee(x, 640 - Math.sin(p * 3) * 130 + Math.sin(t * 7) * 14, .8, -.25 + Math.sin(t * 5) * .1, t, { meche: 1, feu: 1 });
+  etiquette('Allô Houston ? Ici la Canebière.', 1230, 985, t - .25, { taille: 70, fondCol: C.pastis, rot: -.02 });
+}
+
+// 54-56,25 s : pétage de plombs. 17 Thomas + 17 sardines + 17 cigales = 51
+function scFada(t) {
+  const n = Math.floor(t / .375), pal = ['#7b3a8c', C.bleu, '#0f8f9c', '#c9446a', '#3a3a99', '#d9622f'], k = pulse(t);
+  c.fillStyle = pal[n % 6]; c.fillRect(0, 0, L, H); c.save(); c.translate(960, 540); c.rotate(Math.sin(t * 2) * .12);
+  for (let a = 9; a > 0; a--) { const r = ((a + t * 2.2) % 9) * 150, q = a % 3; c.save(); c.rotate(t * (a % 2 ? 1 : -1) * .8); c.beginPath(); for (let i = 0; i <= 90; i++) { const g = i / 90 * TAU, R = r * (1 + .09 * Math.sin(g * 9)); c.lineTo(Math.cos(g) * R, Math.sin(g) * R); } c.closePath(); c.lineWidth = 26 + r * .05; c.strokeStyle = [C.pastis, C.lagon, C.rose][q]; c.stroke(); c.restore(); }
+  for (let i = 0; i < 51; i++) { const type = i % 3, a = Math.floor(i / 3) / 17 * TAU + t * [1.1, -1.4, 1.7][type], r = [790, 560, 370][type] * (1 + .13 * Math.sin(t * 6 + type * 2)); const x = Math.cos(a) * r, y = Math.sin(a) * r * .8;
+    if (type === 0) thomas(x, y, a + Math.PI / 2, .62 + k * .1, t + i, { flex: .5, bras: 1 }); else if (type === 1) sardine(x, y, .24 + k * .04, t + i, a + Math.PI / 2); else cigale(x, y, .75 + k * .15, t, a + t * 3); }
+  c.restore(); boule(960, 540, 210 + k * 34, t, '51', Math.sin(t * 8) * .3, { visage: true });
+  const mots = ['FADA !', 'OH FAN !', 'AÏOLI !', 'TÉ !', 'PEUCHÈRE !', 'THOMAS !']; lettrage(mots[n % 6], 960, 640, 330, { dt: t - n * .375 + .12, t, onde: 20, pas: .008, rot: (n % 2 ? 1 : -1) * .09, col: n % 2 ? C.pastis : C.ecume });
+}
+
+// 56,25-60 s : en fait, tout ça se passait dans un verre
+function scVerre(t) {
+  const z = mix(7, 1, sortie(prog(t, 0, .9))), vx = 1390, vy = 800; c.save(); c.translate(mix(960, vx, prog(z, 7, 1)), mix(540, vy, prog(z, 7, 1))); c.scale(z, z); c.translate(-vx, -vy);
+  fond('#ff6a4d', '#ff9a5c'); soleil(960, 990, 10, t, { rayons: '#ffb35c', a: .4 });
+  for (let i = 0; i < 9; i++) { c.fillStyle = i % 2 ? C.ecume : C.bleu; c.beginPath(); c.moveTo(i * 216 - 10, -10); c.lineTo(i * 216 + 206, -10); c.lineTo(i * 216 + 206, 40); c.arc(i * 216 + 98, 40, 108, 0, Math.PI); c.fill(); }
+  // la cigale patronne du bar, lunettes et tout
+  const h = Math.sin(t * 2.2) * 8; cigale(1390, 500 + h, 4.6, t * .15, Math.sin(t * 1.6) * .02); for (const q of [-1, 1]) { boite(1390 + q * 78 - 66, 270 + h, 132, 82, 24, '#14202e'); trait([[1390 + q * 78 - 40, 292 + h], [1390 + q * 78 - 8, 292 + h]], 9, '#7fd4ff'); } trait([[1300, 284 + h], [1480, 284 + h]], 12, '#14202e'); trait(lisse([[1345, 392 + h], [1390, 408 + h], [1440, 384 + h]]), 10, C.ecume);
+  c.fillStyle = '#b5432f'; c.fillRect(-50, 960, L + 100, 200); c.fillStyle = C.ecume; c.fillRect(-50, 950, L + 100, 16);
+  // le verre, avec l'univers entier dedans
+  poly([[1195, 600], [1585, 600], [1550, 960], [1230, 960]], 'rgba(255,255,255,.35)'); c.save(); poly([[1205, 660], [1575, 660], [1545, 945], [1235, 945]]); c.clip();
+  const g = c.createLinearGradient(0, 660, 0, 945); g.addColorStop(0, '#fff0a0'); g.addColorStop(1, C.pastis); const s = [[1600, 960], [1190, 960]]; for (let x = 1190; x <= 1600; x += 15) s.push([x, 684 + Math.sin(x * .03 + t * 6) * 9]); poly(s, g);
+  for (let i = 0; i < 16; i++) { const q = (hasard(i) + t * .3) % 1; rond(1225 + 330 * hasard(i * 5), mix(945, 690, q), 3 + 5 * hasard(i), 'rgba(255,255,255,.8)'); }
+  boule(1290, 895, 34, t, '51', t); const a = t * 2.2; sardineFusee(1390 + Math.cos(a) * 75, 815 + Math.sin(a) * 38, .14, a + Math.PI / 2 > 0 ? Math.sin(a) * .5 - .1 : 0, t, { meche: 1, feu: .9 }); c.restore();
+  ovale(1390, 602, 195, 13, 'rgba(255,255,255,.3)'); c.lineWidth = 7; c.strokeStyle = 'rgba(255,255,255,.9)'; c.stroke(); trait([[1228, 640], [1252, 920]], 10, 'rgba(255,255,255,.6)');
+  for (const q of [-1, 1]) { trait(lisse([[1390 + q * 120, 480 + h], [1390 + q * 262, 640 + h * .5], [1390 + q * 186, 775]]), 30, '#4b3a22'); rond(1390 + q * 184, 775, 22, '#7a5a2e'); }
+  c.restore();
+  lettrage('Joyeux anniversaire', 560, 350, 150, { dt: t - .6, t, onde: 6, col: C.ecume, contour: null, max: 940, pas: .015 });
+  lettrage('THOMAS', 560, 600, 280, { dt: t - 1, t, onde: 9, max: 940, rot: -.03 });
+  etiquette('51 ans, et complètement fada', 560, 740, t - 1.5, { taille: 54, fondCol: C.pastis, rot: -.03 });
+  etiquette('Bon, tu le bois ou tu le surfes ?', 1390, 1015, t - 1.9, { taille: 52, rot: 0 });
+  const f = prog(t, 3.3, 3.7); if (f > 0) { c.beginPath(); c.rect(-10, -10, L + 20, H + 20); c.arc(1390, 800, 1500 * (1 - doux(f)), 0, TAU, true); c.fillStyle = C.nuit; c.fill(); }      // fermeture en rond, façon cartoon
+}
+
+const SCENES = [scMarseille, scVague, scPastis, scPetanque, scSardine, scGateau, scSilence, scDecollage, scEspace, scFada, scVerre];
 // Trame de points d'imprimerie, posée par-dessus tout pour le côté sérigraphie
 let trame; function poserTrame() { if (!trame) { const k = document.createElement('canvas'); k.width = k.height = 12; const x = k.getContext('2d'); x.fillStyle = 'rgba(10,42,94,.07)'; for (const [a, b] of [[3, 3], [9, 9]]) { x.beginPath(); x.arc(a, b, 1.9, 0, TAU); x.fill(); } trame = c.createPattern(k, 'repeat'); } c.fillStyle = trame; c.fillRect(0, 0, L, H); }
 function dessiner(ctx, t) {
   c = ctx; t = borne(t, 0, 59.99); let i = COUPES.length - 1; while (t < COUPES[i]) i--;
   c.save(); c.beginPath(); c.rect(0, 0, L, H); c.clip(); SCENES[i](t - COUPES[i]);
-  for (const k of COUPES.slice(1)) rideau((t - k) / .5, t);
+  for (const k of RIDEAUX) rideau((t - k) / .5, t);
   poserTrame(); c.restore();
 }

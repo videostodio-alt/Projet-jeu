@@ -148,6 +148,22 @@ function feu(dt, x, y, col) { if (dt < 0 || dt > 1.9) return; const p = sortie(p
   if (dt < .15) rond(x, y, 42 * (1 - dt / .15), '#fff3c4'); c.restore(); }
 function gerbe(x, y, dt, n, force, col = C.ecume, g0 = 0) { if (dt < 0 || dt > 1.8) return; for (let i = 0; i < n; i++) { const q = -Math.PI * (.12 + .76 * hasard(i + g0)), v = force * (.35 + .65 * hasard(i * 3 + g0)); rond(x + Math.cos(q) * v * dt, y + Math.sin(q) * v * dt + 900 * dt * dt, (7 + 16 * hasard(i * 7 + g0)) * (1 - dt / 1.8), i % 4 ? col : '#9fe6f0'); } }
 
+// La sardine après le gâteau : gros ventre, réacteur à bougies, et Thomas sur le dos
+function sardineFusee(x, y, s, rot, t, { ventre = 1, meche = 0, feu: f = 0, pilote = true } = {}) { dans(x, y, rot, s, () => {
+  if (f > 0) { [['#ff5a43', 1], [C.ambre, .74], [C.pastis, .5], [C.ecume, .26]].forEach(([col, k], i) => { const l = f * k * (520 + 90 * Math.sin(t * 41 + i)); poly(lisse([[-400, -84 * k], [-500, -120 * k], [-430 - l * .6, -60 * k + Math.sin(t * 37) * 16], [-430 - l, Math.sin(t * 53 + i) * 30], [-430 - l * .6, 60 * k], [-500, 120 * k], [-400, 84 * k]]), col); });
+    for (let i = 0; i < 16; i++) { const p = (hasard(i) + t * 2.4) % 1; rond(-640 - p * 700, (hasard(i * 3) - .5) * (120 + p * 330), 14 + p * 44, i % 2 ? 'rgba(255,248,231,.5)' : 'rgba(255,143,122,.5)'); } }
+  if (ventre) { ovale(20, 62, 285, 178 * ventre, '#a9c8d6'); ovale(20, 54, 280, 174 * ventre, '#dcecf2'); }
+  sardine(0, 0, 1, t); 
+  if (meche > 0) for (let k = 0; k < 51; k++) { const a = k * 2.4, r = Math.sqrt(k / 51), fx = 20 + Math.cos(a) * r * 235, fy = 92 + Math.sin(a) * r * 105, v = meche * (1 + .3 * Math.sin(t * 19 + k)); ovale(fx, fy, 9 * meche, 19 * v, '#ff8a1f'); ovale(fx, fy + 4, 5 * meche, 10 * v, '#fff3a0'); }
+  if (pilote) thomas(20, -120, 0, .95, t, { flex: .8, bras: .8, plancheOn: false }); }); }
+// Gueule grande ouverte vue de face, qui monte du fond ; ouv : 1 ouverte, 0 fermée. devant = mâchoires seules
+function gueule(x, y, s, ouv, t, devant) { dans(x, y, 0, s, () => {
+  if (!devant) { ovale(0, -20, 330, 120, '#6b1430'); return; }
+  for (const q of [-1, 1]) { c.save(); c.scale(q, 1); dans(300, 60, ouv * .55, 1, () => {
+    const m = lisse([[0, 60], [30, -120], [-30, -330], [-170, -470], [-300, -520], [-300, -300], [-300, 60]]); const pied = q < 0 ? '#3c78ad' : '#dcecf2'; poly(m, pied); if (q < 0) { rond(-90, -190, 62, '#fff'); rond(-105, -205, 32, '#14202e'); rond(-92, -222, 10, '#fff'); trait([[-160, -290], [-30, -262]], 20, C.nuit); }
+    for (let i = 0; i < 6; i++) poly([[-300, -490 + i * 82], [-300, -425 + i * 82], [-352, -458 + i * 82]], C.ecume); }); c.restore(); }
+  poly([[-330, 30], [0, 70], [0, 1500], [-330, 1500]], '#3c78ad'); poly([[330, 30], [0, 70], [0, 1500], [330, 1500]], '#dcecf2'); poly(lisse([[-40, 60], [-15, 400], [-40, 900], [-20, 1500]]).concat([[45, 1500], [45, 60]]), C.lagon); }); }
+
 // La grande vague : bandes de couleur entre une courbe intérieure (le tube) et une extérieure
 function grandeVague(t, k = 1) {
   const w = (a, f, p) => Math.sin(t * f + p) * a;

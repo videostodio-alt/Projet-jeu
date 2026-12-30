@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Joyeux anniversaire Thomas</title>
-<meta name="claude:search" content="Carte d'anniversaire animée et musicale d'une minute pour les 51 ans de Thomas. On appuie sur lecture et on regarde un dessin animé façon affiche de surf rétro à Marseille : grande vague, verre de pastis, pétanque, sardine géante et gâteau à 51 bougies. Dessin animé, vidéo de vœux.">
+<meta name="claude:search" content="Carte d'anniversaire animée et musicale d'une minute pour les 51 ans de Thomas. On appuie sur lecture et on regarde un dessin animé façon affiche de surf rétro à Marseille : grande vague, verre de pastis, pétanque, gâteau à 51 bougies et sardine géante qui décolle dans l'espace. Dessin animé, vidéo de vœux.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:Shrikhand;src:url(polices/shrikhand.woff2) format("woff2")}
@@ -11,7 +11,7 @@ html,body{height:100%;margin:0}
 body{background:#0a2a5e;color:#fff8e7;color-scheme:dark;font:18px/1.3 "Lilita One",system-ui,sans-serif;display:grid;place-items:center;overflow:hidden}
 main{position:relative;width:min(100vw,177.78vh);container-type:inline-size}
 canvas{display:block;width:100%;aspect-ratio:16/9;cursor:pointer}
-#go{position:absolute;top:70%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:.55em 1.1em;font:clamp(18px,4cqw,60px)/1.1 "Lilita One",system-ui,sans-serif;color:#0a2a5e;background:#ffd23f;border:0;border-radius:.4em;box-shadow:.13em .13em 0 #0a2a5e;cursor:pointer}
+#go{position:absolute;top:82%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:.55em 1.1em;font:clamp(18px,3.6cqw,56px)/1.1 "Lilita One",system-ui,sans-serif;color:#0a2a5e;background:#ffd23f;border:0;border-radius:.4em;box-shadow:.13em .13em 0 #0a2a5e;cursor:pointer}
 #go:hover{background:#ffe17a}#go[hidden]{display:none}
 :focus-visible{outline:4px solid #ff5a43;outline-offset:3px}
 nav{display:flex;gap:12px;align-items:center;padding:10px 16px}
@@ -31,7 +31,7 @@ nav button{min-width:44px;height:44px;padding:0 14px;font:inherit;font-size:16px
 const $ = id => document.getElementById(id), son = $('son'), ctx = $('toile').getContext('2d');
 let base = 0, repere = 0;                      // lisse currentTime, qui avance par à-coups sur certains navigateurs
 const temps = () => { if (son.paused) return son.currentTime; const n = performance.now() / 1000, e = base + n - repere; if (Math.abs(e - son.currentTime) > .08) { base = son.currentTime; repere = n; return base; } return e; };
-const image = () => { const t = temps(); dessiner(ctx, $('go').hidden ? t : 54.9); if (document.activeElement !== $('pos') || !son.paused) $('pos').value = t; };
+const image = () => { const t = temps(); dessiner(ctx, $('go').hidden ? t : 58.1); if (document.activeElement !== $('pos') || !son.paused) $('pos').value = t; };
 const boucle = () => { image(); if (!son.paused) requestAnimationFrame(boucle); };
 const bascule = () => { if (son.paused) son.play().catch(() => {}); else son.pause(); };
 son.onplay = () => { $('go').hidden = true; $('pause').textContent = 'Pause'; base = son.currentTime; repere = performance.now() / 1000; boucle(); };
