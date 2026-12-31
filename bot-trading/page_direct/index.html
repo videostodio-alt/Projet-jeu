@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bot et IA en direct</title>
+<meta name="claude:search" content="Suivi en direct et en français d'un portefeuille fictif piloté par une chaîne d'IA. Une fois par jour, on demande à Claude quoi faire du Bitcoin, de l'Ether, de SPY et de NVIDIA : il cherche l'actu, les chiffres et l'histoire, puis décide. Courbes, comparaison avec un bot et le hasard, journal avec sources. Paper trading, tableau de bord.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#eef0f4);--doux:light-dark(#555b66,#a9b0bc);--trait:light-dark(#d9dce1,#2c323b);--champ:light-dark(#0b4f8a,#0c3a63);--fond2:light-dark(#f3f5f7,#171c23);
+--A:light-dark(#6b7078,#9aa1ab);--B:light-dark(#2a78d6,#3987e5);--C:light-dark(#b37a00,#d6a400);--D:light-dark(#12855c,#199e70);--E:light-dark(#c1121f,#e5484d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+header{background:var(--champ);color:#fff}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:0 0 16px;font-weight:600;max-width:22em;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 10px;font-weight:600}
+p{max-width:68ch;margin:0 0 14px}.note{color:var(--doux);font-size:15px}
+header p{font-size:18px}.alerte{background:#ffd34d;color:#10131a;padding:10px max(5vw,16px);font-weight:600}
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;margin-top:26px}
+.chiffres div{border-top:1px solid #ffffff66;padding-top:8px;font-size:15px}.chiffres b{display:block;font-size:30px;line-height:1.2;font-weight:600}
+.fort{background:var(--champ);color:#fff;border-color:var(--champ)}button:disabled{opacity:.45;cursor:default}.jauge{height:12px;border-radius:6px;background:var(--trait);overflow:hidden;margin:6px 0 12px}.jauge i{display:block;height:100%;width:0;background:var(--E)}
+.gris{background:var(--fond2)}
+.barre{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}legend{float:left;margin-right:8px;color:var(--doux);font-size:15px}
+button,select{font:16px Literata,Georgia,serif;min-height:44px;padding:6px 14px;border:1px solid var(--trait);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,svg:focus-visible{outline:3px solid var(--B);outline-offset:2px}
+.cle{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:7px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;margin:8px 0}
+.boite{position:relative}svg{display:block;width:100%;height:400px;touch-action:pan-y}svg text{fill:var(--doux);font:13px Literata,Georgia,serif}
+.bulle{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--trait);border-radius:4px;padding:8px 10px;font-size:14px;line-height:1.5;box-shadow:0 2px 10px #0003;display:none;white-space:nowrap}
+.bulle span{float:right;margin-left:18px;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--trait)}th{font-size:14px;color:var(--doux);font-weight:400;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left;padding-left:0}td b{font-weight:600}
+.jeu{display:grid;gap:0}.jeu article{border-top:1px solid var(--trait);padding:14px 0;display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:6px 28px}
+.jeu ol{margin:0;padding:0;list-style:none}.jeu li{margin-bottom:6px}.jeu small{color:var(--doux);font-size:14px;display:block}
+@media(max-width:600px){.jeu article{grid-template-columns:minmax(0,1fr)}svg{height:320px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--trait)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--doux)}.stack td:first-child::before{content:none}}
+@media(max-width:900px){.chiffres{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:1px;background:var(--trait);border:1px solid var(--trait);margin:18px 0}
+.cartes div{background:var(--bg);padding:16px}.cartes strong{display:block;font-size:24px;line-height:1.3}.cartes small{color:var(--doux);font-size:14px;display:block}
+.analyse{white-space:pre-line;margin:6px 0;max-width:75ch}a{color:inherit}.sources{font-size:14px;color:var(--doux);overflow-wrap:anywhere}
+</style></head><body>
+<header class="band"><div class="in"><h1 id="titre">L'IA pilote, en direct</h1><div id="verdict"><p>Chargement…</p></div><div class="chiffres" id="chiffres"></div></div></header>
+<section class="band gris"><div class="in"><h2>La décision du jour</h2>
+<p>Une fois par jour, l'IA étudie chaque produit : histoire, chiffres, confiance des investisseurs, actualité et prix. Puis elle tranche. Haiku répond d'abord et peut demander l'aide de Sonnet, puis d'Opus. Les questions comptent dans les limites de ton abonnement Claude.</p>
+<div class="barre"><button id="go" class="fort" disabled>Demander les décisions du jour</button><button id="stop" hidden>Arrêter après cette réponse</button></div>
+<p id="etat" role="status" class="note"></p><div class="cartes" id="cartes"></div>
+<p class="note" id="releve"></p></div></section>
+<section class="band"><div class="in"><h2>Gain ou perte depuis le 29 décembre</h2>
+<div class="barre"><fieldset id="frais"><legend>Frais par ordre</legend></fieldset></div><div class="legende" id="legende"></div>
+<div class="boite"><svg id="courbe" role="img" tabindex="0" aria-label="Courbes de gain des versions ; les valeurs finales sont dans le tableau dessous"></svg><div class="bulle" id="bulle"></div></div>
+<div class="scroll"><table class="stack" id="versions"><thead><tr><th>Version<th>Gain avant coût de l'IA<th>Coût de l'IA<th>Gain après coût de l'IA<th>Ordres passés<th>Frais payés</tr></thead><tbody></tbody></table></div>
+<p class="note">Départ : 40 000 $ fictifs, 10 000 $ par produit. C est la médiane de 200 tirages au hasard, faits aux mêmes moments que l'IA. D reprend la première réponse de Haiku, sans escalade. Le coût de l'IA est une estimation très approximative de ce que ces appels coûteraient avec l'API.</p></div></section>
+<section class="band gris"><div class="in"><h2>Chaque niveau d'IA</h2><div class="scroll"><table class="stack" id="niveaux"><thead><tr><th>Niveau<th>Appels / plafond<th>Coût estimé<th>Taux d'escalade<th>Acheter<th>Vendre<th>Attendre<th>Échecs</tr></thead><tbody></tbody></table></div></div></section>
+<section class="band"><div class="in"><h2>Journal des décisions</h2><div class="jeu" id="journal"></div><button id="plus" hidden>Afficher la suite</button></div></section>
+<section class="band gris"><div class="in"><h2>À garder en tête</h2>
+<p><b>Argent fictif, aucun vrai ordre, aucun conseil d'investissement.</b> Quelques semaines et une décision par jour ne prouvent rien, et aucun gain futur n'est promis.</p>
+<p>Ici l'IA connaît le nom du produit et cherche l'actu. Ce n'est pas de la triche : elle décide avant de connaître la suite. Chaque décision est horodatée, on n'en prend qu'une par produit et par jour, et elle ne peut pas être refaite. L'ordre passe à l'ouverture de la première bougie après la réponse. Pour SPY et NVIDIA, cela attend l'ouverture de la Bourse.</p>
+<p>Le code garde la main sur le risque : 80 % du compte au maximum, et vente totale à la bougie suivante si un produit perd 3 % dans la journée. L'IA peut se tromper sur un chiffre ou une actualité : les sources sont là pour vérifier.</p></div></section>
+<script src="moteur.js"></script>
+<script>{
+const $=i=>document.getElementById(i),V=[...'ABCDE'],NOM={A:'Acheter et garder',B:'Bot seul',C:'Hasard',D:'Haiku seul',E:"Chaîne d'IA complète"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const nf=(x,d=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d}),usd=(x,d=0)=>(x>.004?'+':x<-.004?'−':'')+nf(Math.abs(x),d)+'\u00a0$';
+const date=(t,h=true)=>new Date(t*1000).toLocaleString('fr-FR',{day:'numeric',month:'short',...(h?{hour:'2-digit',minute:'2-digit'}:{})});
+const cle=v=>`<i class="cle" style="background:var(--${v})"></i>`,MOT={acheter:'Acheter',vendre:'Vendre',attendre:'Attendre',escalader:'Demander de l’aide'};
+const maintenant=()=>Math.floor(Date.now()/1000),jourUTC=()=>new Date().toISOString().slice(0,10);
+let M,P,docs=new Map(),sample=null,db=null,occupe=false,arret=false,frais='0.0005',R,etat,nbJ=8;
+
+/* ---------- simulation : chaque ordre passe à la première ouverture après la décision ---------- */
+const simuler=(v,f,choix)=>{const comptes=P.map(()=>new Moteur.Compte(+f)),files=P.map(p=>choix?choix(p):[]),courbe=[];
+ const L=P.flatMap((p,k)=>M.produits[p].bougies.map(b=>[k,...b])).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
+ if(v==='A')comptes.forEach(c=>{c.libre=true});
+ const total=()=>comptes.reduce((s,c)=>s+(c.dernier?c.valeur():c.cash),0);let heure=null;
+ for(const [k,t,o,cl,ordre,taille] of L){const c=comptes[k];
+  if(v==='A'){if(!c.qte){const q=c.cash/(1+c.frais);c.qte=q/o;c.fraisPayes=c.cash-q;c.cash=0;c.ordres=1}c.dernier=cl}
+  else{const q=files[k];while(q.length&&q[0].t<=t&&!(c.bloque&&c.attente)){const d=q.shift();if(d.action!=='attendre')c.attente=[0,d.action,d.part]}
+   c.ouverture(t,o);if(c.cloture(t,cl)&&v==='B'){if(ordre==='acheter')c.attente=[t+300,'acheter_cible',taille];else if(ordre==='vendre')c.attente=[t+300,'vendre',1]}}
+  const h=Math.floor(t/3600);if(h!==heure){heure=h;courbe.push([h*3600,total()-40000])}}
+ if(courbe.length)courbe.push([L.at(-1)[1]+300,total()-40000]);
+ return {gain:total()-40000,courbe,ordres:comptes.reduce((s,c)=>s+c.ordres,0),frais:comptes.reduce((s,c)=>s+c.fraisPayes,0),parts:Object.fromEntries(P.map((p,i)=>[p,comptes[i].dernier?comptes[i].part():0])),restes:Object.fromEntries(P.map((p,i)=>[p,files[i]]))}};
+const finis=()=>[...docs.values()].filter(d=>d.fini).sort((a,b)=>a.t-b.t);
+const choixIA=max=>p=>finis().filter(d=>d.produit===p).map(d=>{const [action,part]=Moteur.resultat(d.etapes.slice(0,max));return {t:d.t,action,part}});
+const alea=g=>()=>{g=g+0x6D2B79F5|0;let t=Math.imul(g^g>>>15,1|g);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
+const choixHasard=g=>{const r=alea(g*7919);return p=>finis().filter(d=>d.produit===p).map(d=>({t:d.t,action:['acheter','vendre','attendre'][Math.floor(r()*3)],part:(1+Math.floor(r()*100))/100}))};
+const appels=k=>[...docs.values()].reduce((s,d)=>s+d.appels[k],0);
+const calculer=()=>{const n=finis().length;R={};
+ for(const v of 'ABDE')R[v]=simuler(v,frais,v==='D'?choixIA(1):v==='E'?choixIA(4):null);
+ const T=Array.from({length:n?200:1},(_,g)=>simuler('C',frais,choixHasard(g+1))).sort((a,b)=>a.gain-b.gain);R.C=T[T.length>>1];R.tirages=T.map(x=>x.gain);
+ const c=l=>l.reduce((s,k)=>s+M.niveaux[k].cout,0);R.cout={A:0,B:0,C:0,D:c([...docs.values()].flatMap(d=>d.appels[0]?[0]:[])),E:[0,1,2,3].reduce((s,k)=>s+appels(k)*M.niveaux[k].cout,0)};
+ for(const v of V)R[v].apres=R[v].gain-R.cout[v];afficher()};
+
+/* ---------- la chaîne d'IA ---------- */
+const plafond=k=>appels(k)>=M.niveaux[k].max_appels?"plafond d'appels atteint":[0,1,2,3].reduce((s,j)=>s+appels(j)*M.niveaux[j].cout,0)+M.niveaux[k].cout>5?'plafond de dépense atteint':null;
+const garder=async d=>{docs.set(d.id,d);await db.doc('decisions/'+d.id).set(d)};
+const PAUSE={not_granted:"Tu n'as pas autorisé la page à utiliser Claude. Recharge la page pour qu'elle te le redemande.",sampling_disabled:"Claude n'est pas disponible pour ce compte.",rate_limited:'Claude demande une pause (limite de ton abonnement). Attends un peu, puis relance : tout est gardé.',session_expired:'Reconnecte-toi à Claude, puis relance.',web_search_unavailable:'La recherche web n\'est pas disponible. Sans actualité, je ne lance pas la décision.'};
+const texte=(p,k,etapes)=>{const x=M.produits[p],av=finis().filter(d=>d.produit===p).at(-1),reste=R.E.restes[p].filter(d=>d.action!=='attendre').at(-1);
+ const s={produit:x.nom,type:x.genre,date_du_jour:new Date().toISOString().slice(0,16).replace('T',' ')+' UTC',prix_releves_le:new Date(x.releve*1000).toISOString().slice(0,16).replace('T',' ')+' UTC',...x.contexte,position_actuelle_pct_du_compte:Math.round(100*R.E.parts[p]),ordre_encore_en_attente:reste?`${reste.action} ${Math.round(100*reste.part)} %`:'aucun',ta_decision_precedente:av?{jour:av.jour,action:Moteur.resultat(av.etapes)[0],raison:av.etapes.at(-1).reponse?.raison||'aucune'}:'aucune, premier jour'};
+ return M.consignes[k]+Moteur.avecAvis('Voici les données :\n'+JSON.stringify(s),etapes.map(e=>e.reponse))};
+const lire=(t,k)=>{const m=String(t).match(/\{[^{}]*\}(?=\s*(```)?\s*$)/);if(!m)return [null,''];return [Moteur.verifier(m[0],k),String(t).slice(0,m.index).replace(/```(json)?\s*$/,'').trim().slice(0,2500)]};
+const decider=async p=>{const id=p+'_'+jourUTC();let d=docs.get(id)||{id,produit:p,jour:jourUTC(),etapes:[],appels:[0,0,0,0],fini:false,t:0};
+ for(let k=d.etapes.length;k<4;k++){const n=M.niveaux[k],lim=plafond(k);let e={niveau:k,reponse:null,erreur:lim,latence:0,analyse:'',sources:[]};
+  if(!lim){$('etat').textContent=`${M.produits[p].nom} : ${n.nom} cherche et réfléchit… (souvent une minute ou plus)`;
+   const q=texte(p,k,d.etapes);d={...d,appels:d.appels.map((x,i)=>x+(i===k))};await garder(d);
+   const ctl=new AbortController(),t0=performance.now(),min=setTimeout(()=>ctl.abort(),n.delai*1000);
+   try{const x=await sample(q,{model:n.modele,effort:n.effort,modelTier:['quick','default','complex','complex'][k],webSearch:true,cache:false,signal:ctl.signal});
+    if(x.modelApplied!==n.modele)e.erreur=`un autre modèle que ${n.nom} a répondu`;
+    else{const [r,a]=x.truncated?[null,'']:lire(x.text,k);e={...e,reponse:r,analyse:a,erreur:r?null:'réponse invalide',sources:(x.sources||[]).filter(s=>/^https:\/\//.test(s.url)).slice(0,6).map(s=>({url:String(s.url).slice(0,500),title:String(s.title||s.url).slice(0,150)}))}}
+   }catch(x){if(x?.code==='cancelled')e.erreur='délai dépassé';else if(['refused','empty_completion','upstream_error'].includes(x?.code))e.erreur='erreur : '+x.code;else throw {pause:PAUSE[x?.code]||`Claude n'a pas pu répondre (${x?.code||x}).`}}
+   finally{clearTimeout(min)}e.latence=Math.round((performance.now()-t0)/100)/10}
+  d={...d,etapes:[...d.etapes,e]};
+  if(e.reponse?.action!=='escalader'||k===3){d={...d,fini:true,t:maintenant()};await garder(d);return d}await garder(d)}};
+const restants=()=>P.filter(p=>!docs.get(p+'_'+jourUTC())?.fini),perime=()=>maintenant()-M.maj>26*3600;
+const boutons=()=>{$('go').disabled=!sample||!db||occupe||!restants().length||perime();$('stop').hidden=!occupe};
+$('go').onclick=async()=>{if(occupe)return;occupe=true;arret=false;boutons();let echecs=0,n=0;
+ try{for(const p of restants()){if(arret)break;const d=await decider(p);n++;calculer();echecs=d.etapes.at(-1).reponse?0:echecs+1;if(echecs>=2)throw {pause:`Deux échecs de suite (${d.etapes.at(-1).erreur}). Je m'arrête là.`}}
+  $('etat').textContent=restants().length?'Arrêté. Tu peux reprendre quand tu veux.':'Décisions du jour prises. Reviens demain.'}
+ catch(e){$('etat').textContent=e.pause||'Arrêt : '+(e.message||e.code||e)}occupe=false;calculer()};
+$('stop').onclick=()=>{arret=true;$('stop').disabled=true;setTimeout(()=>$('stop').disabled=false,500)};
+
+/* ---------- affichage ---------- */
+const pas=(a,b,n)=>{const r=(b-a)/n,p=10**Math.floor(Math.log10(r));return [1,2,5,10].map(k=>k*p).find(k=>k>=r)};
+const dessiner=()=>{const s=$('courbe'),W=s.clientWidth,H=s.clientHeight,S=V.map(v=>[v,R[v].courbe]);etat=null;
+ if(S[0][1].length<2){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Les courbes commencent avec les premiers prix du 29 décembre.</text>`;return}
+ const g=66,d=26,h=12,b=28,ys=S.flatMap(x=>x[1].map(p=>p[1]));let lo=Math.min(0,...ys),hi=Math.max(1,...ys);const k=pas(lo,hi,5);lo=Math.floor(lo/k)*k;hi=Math.ceil(hi/k)*k;
+ const Q=S[0][1],t0=Q[0][0],t1=Q.at(-1)[0],X=t=>g+(t-t0)/(t1-t0)*(W-g-d),Y=y=>h+(hi-y)/(hi-lo)*(H-h-b);let o='';
+ for(let y=lo;y<=hi+1e-9;y+=k)o+=`<line x1="${g}" x2="${W-d}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--${Math.abs(y)<1e-9?'doux':'trait'})"/><text x="${g-8}" y="${Y(y)+4}" text-anchor="end">${usd(y)}</text>`;
+ for(const [t,a] of [[t0,'start'],[t1,'end']])o+=`<text x="${X(t)}" y="${H-8}" text-anchor="${a}">${date(t)}</text>`;
+ for(const [v,p] of S)o+=`<path fill="none" stroke="var(--${v})" stroke-width="2" d="M${p.map(([t,y])=>X(t).toFixed(1)+' '+Y(y).toFixed(1)).join('L')}"/>`;
+ const fin=S.map(([v,p])=>[v,Y(p.at(-1)[1])]).sort((a,b)=>a[1]-b[1]);fin.forEach((f,i)=>{if(i&&f[1]<fin[i-1][1]+15)f[1]=fin[i-1][1]+15});const trop=Math.max(0,fin.at(-1)[1]-(H-b));
+ for(const [v,y] of fin)o+=`<text x="${W-d+7}" y="${y+4-trop}" style="font-weight:600;fill:var(--ink)">${v}</text>`;
+ s.innerHTML=o+`<line id="fil" y1="${h}" y2="${H-b}" stroke="var(--ink)" visibility="hidden"/>`;etat={S,X,Q,W,i:Q.length-1}};
+const montre=i=>{if(!etat)return;const {S,X,Q,W}=etat;etat.i=i=Math.max(0,Math.min(Q.length-1,i));const x=X(Q[i][0]),f=$('fil'),b=$('bulle');f.setAttribute('x1',x);f.setAttribute('x2',x);f.setAttribute('visibility','visible');
+ b.innerHTML=date(Q[i][0])+'<br>'+S.map(([v,p])=>`${cle(v)}${v} <span>${usd(p[i][1])}</span>`).join('<br>');b.style.display='block';b.style.left=Math.min(Math.max(0,x+(x>W/2?-b.offsetWidth-12:12)),W-b.offsetWidth)+'px';b.style.top='16px'};
+$('courbe').onpointermove=$('courbe').onpointerdown=e=>{if(!etat)return;const x=e.clientX-$('courbe').getBoundingClientRect().left;let m=0,md=1e9;etat.Q.forEach((p,i)=>{const q=Math.abs(etat.X(p[0])-x);if(q<md)md=q,m=i});montre(m)};
+$('courbe').onpointerleave=$('courbe').onblur=()=>{$('bulle').style.display='none';$('fil')?.setAttribute('visibility','hidden')};
+$('courbe').onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k&&etat){e.preventDefault();montre(etat.i+k)}};
+const lignes=(id,l)=>{const t=$(id),h=[...t.tHead.rows[0].cells].map(c=>c.textContent);t.tBodies[0].innerHTML=l.map(r=>'<tr>'+r.map((c,i)=>`<td data-l="${esc(h[i])}">${c}</td>`).join('')+'</tr>').join('')};
+const ordre=d=>{const [a,p]=Moteur.resultat(d.etapes);return MOT[a]+(a==='attendre'?'':` ${Math.round(100*p)} %`)};
+const afficher=()=>{const F=finis(),jours=new Set(F.map(d=>d.jour)).size,e=R.E.apres,b=R.B.gain,c=R.C.gain,parle=jours>=1&&R.E.courbe.length>1;
+ const pc=100*R.tirages.filter(g=>e>g).length/R.tirages.length;
+ $('titre').textContent=!parle?"L'IA pilote, en direct : le vrai test commence":`Après ${jours} jour${jours>1?'s':''} de décisions, l'IA est à ${usd(e)}`;
+ $('verdict').innerHTML=(parle?[`Le bot seul est à ${usd(b)}, acheter et garder à ${usd(R.A.gain)}, le hasard à ${usd(c)} (médiane). L'IA dépasse ${nf(pc)} % des tirages au hasard, coût estimé déduit.`,jours<20?"C'est beaucoup trop tôt pour conclure : attends au moins quatre semaines.":pc>=95?"C'est encourageant, mais cela ne prouve rien pour la suite.":"L'écart avec le hasard n'est pas assez net pour parler de talent."]:["L'IA étudie l'histoire, les chiffres, la confiance et l'actualité, puis prend position. Elle est jugée sur des prix que personne ne connaît encore."]).map(x=>`<p>${esc(x)}</p>`).join('');
+ $('chiffres').innerHTML=[[jours,'jours avec décision'],[F.length,'décisions prises'],[[0,1,2,3].map(appels).join(' / '),'questions à Haiku / Sonnet / Opus / Opus haut'],[R.cout.E?nf(R.cout.E,2)+'\u00a0$':'0\u00a0$','équivalent API estimé, sur 5\u00a0$ permis']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+ $('cartes').innerHTML=P.map(p=>{const x=M.produits[p],d=docs.get(p+'_'+jourUTC());return `<div>${esc(x.nom)}<strong>${d?.fini?ordre(d):'À décider'}</strong><small>Prix relevé : ${nf(x.prix,2)} $. Position : ${Math.round(100*R.E.parts[p])} % du compte.</small></div>`}).join('');
+ $('releve').textContent=`Prix relevés le ${date(M.maj)}.`+(perime()?' Ils sont trop vieux pour décider : demande à Claude, dans la conversation, de mettre à jour les prix.':'');
+ document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===frais));
+ lignes('versions',V.map(v=>[`<b>${cle(v)}${v}. ${NOM[v]}</b>`,usd(R[v].gain,2),R.cout[v]?nf(R.cout[v],2)+' $':'0 $',`<b>${usd(R[v].apres,2)}</b>`,R[v].ordres,nf(R[v].frais,0)+' $']));
+ const E=[...docs.values()].flatMap(d=>d.etapes);
+ lignes('niveaux',M.niveaux.map((n,k)=>{const es=E.filter(e=>e.niveau===k),ok=es.filter(e=>e.reponse),nb=a=>ok.filter(e=>e.reponse.action===a).length;return [`<b>${n.nom}</b>`,`${appels(k)} / ${n.max_appels}`,nf(appels(k)*n.cout,2)+' $',k===3?'impossible':ok.length?nf(100*nb('escalader')/ok.length)+' %':'–',nb('acheter'),nb('vendre'),nb('attendre'),es.length-ok.length]}));
+ $('journal').innerHTML=F.length?F.slice().reverse().slice(0,nbJ).map(d=>`<article><div><b>${esc(M.produits[d.produit]?.nom||d.produit)}</b><small>${date(d.t)}</small><small>Décision retenue : ${ordre(d)}</small></div><div>${d.etapes.map(e=>`<div><b>${M.niveaux[e.niveau].nom}</b> : ${e.reponse?`${MOT[e.reponse.action]}${e.reponse.taille_pct?` ${e.reponse.taille_pct} %`:''}, confiance ${e.reponse.confiance}. ${esc(e.reponse.raison)}`:esc(e.erreur)}${e.analyse?`<p class="analyse note">${esc(e.analyse)}</p>`:''}${e.sources?.length?`<p class="sources">Sources : ${e.sources.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(', ')}</p>`:''}</div>`).join('')}</div></article>`).join(''):'<p>Aucune décision pour l\'instant.</p>';$('plus').hidden=F.length<=nbJ;
+ dessiner();boutons()};
+$('plus').onclick=()=>{nbJ+=12;afficher()};$('frais').onclick=e=>{if(e.target.dataset.f&&R){frais=e.target.dataset.f;calculer()}};
+(async()=>{try{const r=await fetch('direct.json');if(!r.ok)throw 0;M=await r.json()}catch{$('verdict').innerHTML='<p>Les prix ne se chargent pas. Recharge la page.</p>';return}
+ P=Object.keys(M.produits);$('legende').innerHTML=V.map(v=>`<span>${cle(v)}${v}. ${NOM[v]}</span>`).join('');$('frais').innerHTML+=M.frais.map(f=>`<button data-f="${f}">${nf(f*100,2)} %</button>`).join('');
+ calculer();const ro=new ResizeObserver(dessiner);ro.observe($('courbe'));$('etat').textContent='Connexion à Claude…';
+ const use=n=>window.claude?window.claude.use(n).catch(()=>null):null,[s,d]=await Promise.all([use('sample'),use('db')]);
+ if(!s||!d){$('etat').textContent="Cette vue ne permet pas d'interroger Claude. Ouvre la page dans claude.ai, connecté à ton compte.";return}
+ try{const z=await d.collection('decisions').limit(1000).get();if(z.metadata?.fromCache)throw 0;for(const x of z.docs){const r=x.data();docs.set(r.id,r)}}catch{$('etat').textContent='Les décisions gardées ne se chargent pas. Recharge la page.';return}
+ db=d;calculer();const lim=await s.limits().catch(()=>null);if(!lim?.webSearch){$('etat').textContent=PAUSE.web_search_unavailable;return}
+ sample=s;boutons();$('etat').textContent=perime()?'Il faut d\'abord des prix récents.':restants().length?'Prêt.':'Décisions du jour déjà prises. Reviens demain.'})();
+}</script></body></html>

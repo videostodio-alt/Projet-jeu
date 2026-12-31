@@ -1,0 +1,13 @@
+# Prix Yahoo : retéléchargeables, on ne les republie pas dans un dépôt public
+donnees/
+__pycache__/
+# Essais avec de fausses IA
+reponses/simulation/
+resultats/simulation.json
+# Prix Yahoo dans la page : non republiés
+page/marche.json
+page/base.json
+page_v2/
+page_direct/direct.json
+page_direct/moteur.js
+page_voyant/courbes.json
